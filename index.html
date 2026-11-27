@@ -1,0 +1,2060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1120" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Store Sales & Cash Reconciliation</title>
+
+  <style>
+    /* ==========================================================================
+       ZERO-LAG iOS 27 LIQUID GLASS DESIGN SYSTEM (PURE CSS, 60-120FPS GPU)
+       - Zero backdrop-filter (eliminates Android WebView / mobile GPU stalls)
+       - Zero runtime CSS JIT compilers
+       - GPU-only transform: translate3d() & opacity animations
+       ========================================================================== */
+    :root {
+      --bg-base: #eef2f9;
+      --bg-mesh:
+        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.22) 0%, transparent 48%),
+        radial-gradient(circle at 88% 15%, rgba(129, 140, 248, 0.20) 0%, transparent 50%),
+        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.14) 0%, transparent 55%),
+        linear-gradient(165deg, #f4f7fc 0%, #e6ecf6 100%);
+      --glass-surface: linear-gradient(155deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.78) 100%);
+      --glass-card-inner: rgba(255, 255, 255, 0.72);
+      --glass-pill: rgba(255, 255, 255, 0.84);
+      --glass-border: rgba(255, 255, 255, 0.95);
+      --glass-outline: rgba(15, 23, 42, 0.08);
+      --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 8px 24px -6px rgba(15, 23, 42, 0.08);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --input-bg: rgba(241, 245, 249, 0.9);
+      --input-border: rgba(15, 23, 42, 0.12);
+      --btn-primary-bg: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      --btn-primary-fg: #ffffff;
+      --accent-sky: #0284c7;
+      --accent-emerald: #059669;
+      --accent-amber: #d97706;
+      --accent-rose: #e11d48;
+      --prog-inactive: rgba(15, 23, 42, 0.12);
+      --prog-active: #0f172a;
+      --modal-sheet-bg: #f8fafc;
+      --spring-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html.dark {
+      --bg-base: #090d16;
+      --bg-mesh:
+        radial-gradient(circle at 12% 12%, rgba(56, 189, 248, 0.22) 0%, transparent 46%),
+        radial-gradient(circle at 88% 18%, rgba(139, 92, 246, 0.22) 0%, transparent 48%),
+        radial-gradient(circle at 50% 88%, rgba(16, 185, 129, 0.16) 0%, transparent 52%),
+        linear-gradient(165deg, #090d16 0%, #0f172a 100%);
+      --glass-surface: linear-gradient(155deg, rgba(30, 41, 59, 0.88) 0%, rgba(15, 23, 42, 0.82) 100%);
+      --glass-card-inner: rgba(15, 23, 42, 0.58);
+      --glass-pill: rgba(30, 41, 59, 0.85);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --glass-outline: rgba(255, 255, 255, 0.08);
+      --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 10px 28px -6px rgba(0, 0, 0, 0.45);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --input-bg: rgba(9, 13, 22, 0.65);
+      --input-border: rgba(255, 255, 255, 0.14);
+      --btn-primary-bg: linear-gradient(135deg, #ffffff 0%, #e2e8f0 100%);
+      --btn-primary-fg: #0f172a;
+      --accent-sky: #38bdf8;
+      --accent-emerald: #34d399;
+      --accent-amber: #fbbf24;
+      --accent-rose: #fb7185;
+      --prog-inactive: rgba(255, 255, 255, 0.16);
+      --prog-active: #ffffff;
+      --modal-sheet-bg: #111827;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text-primary);
+      background-color: var(--bg-base);
+      background-image: var(--bg-mesh);
+      background-attachment: fixed;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    input {
+      user-select: text;
+      font-family: inherit;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    /* Eliminate 300ms mobile tap delay on all interactive elements */
+    button, input, label, [role="button"] {
+      touch-action: manipulation;
+    }
+
+    .mono {
+      font-family: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* App Container */
+    .app-shell {
+      max-width: 440px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: max(12px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+    }
+
+    /* Header & Segmented Theme Switcher */
+    .app-header {
+      padding-bottom: 10px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: var(--glass-pill);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-sky);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      margin: 0;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin: 2px 0 0;
+    }
+
+    /* iOS 27 Liquid Glass Segmented Theme Control */
+    .theme-segment {
+      display: inline-flex;
+      align-items: center;
+      background: var(--glass-pill);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .theme-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.14s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .theme-btn.active {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-fg);
+    }
+
+    .theme-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* 5-Segment Progress Bar */
+    .progress-track {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .progress-seg {
+      height: 5px;
+      border-radius: 999px;
+      background: var(--prog-inactive);
+      transition: background-color 0.2s ease;
+    }
+
+    .progress-seg.active {
+      background: var(--prog-active);
+    }
+
+    /* Liquid Glass Card Surface (Zero blur, pure specular highlight) */
+    .liquid-card {
+      background: var(--glass-surface);
+      border: 1px solid var(--glass-border);
+      outline: 1px solid var(--glass-outline);
+      box-shadow: var(--glass-shadow);
+      border-radius: 28px;
+      padding: 20px;
+      contain: layout style paint;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: rgba(2, 132, 199, 0.12);
+      color: var(--accent-sky);
+      margin-bottom: 8px;
+    }
+
+    .page-title {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin: 0;
+    }
+
+    .page-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin: 4px 0 0;
+      line-height: 1.4;
+    }
+
+    /* Tactile Buttons */
+    .tap-btn {
+      cursor: pointer;
+      border: none;
+      transition: transform 0.14s var(--spring-ease), opacity 0.14s ease;
+      will-change: transform;
+    }
+
+    .tap-btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-fg);
+      font-weight: 700;
+      font-size: 14px;
+      border-radius: 18px;
+      min-height: 50px;
+      padding: 0 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.25);
+    }
+
+    .btn-secondary {
+      background: var(--glass-pill);
+      color: var(--text-primary);
+      border: 1px solid var(--glass-border);
+      outline: 1px solid var(--glass-outline);
+      box-shadow: var(--glass-shadow);
+      font-weight: 700;
+      font-size: 14px;
+      border-radius: 18px;
+      min-height: 50px;
+      padding: 0 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* Step Page Transitions (GPU translate3d + opacity only) */
+    .wizard-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      margin: 6px 0;
+    }
+
+    .step-page {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      will-change: transform, opacity;
+    }
+
+    .step-page.active {
+      display: flex;
+      animation: slideForward 0.26s var(--spring-ease) forwards;
+    }
+
+    .step-page.active-back {
+      display: flex;
+      animation: slideBack 0.26s var(--spring-ease) forwards;
+    }
+
+    @keyframes slideForward {
+      from { opacity: 0; transform: translate3d(18px, 0, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    @keyframes slideBack {
+      from { opacity: 0; transform: translate3d(-18px, 0, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    /* Step 1: Date & AM/PM Shift Cards */
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+    }
+
+    .date-box {
+      background: var(--glass-card-inner);
+      border: 1px solid var(--input-border);
+      border-radius: 18px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .date-box-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .date-icon-wrap {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: rgba(2, 132, 199, 0.14);
+      color: var(--accent-sky);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .date-main-text {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .date-sub-text {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .edit-chip {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-sky);
+      background: rgba(2, 132, 199, 0.12);
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    .shift-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .shift-card {
+      background: var(--glass-card-inner);
+      border: 2px solid var(--input-border);
+      border-radius: 20px;
+      padding: 14px;
+      height: 124px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      color: var(--text-primary);
+    }
+
+    .shift-card.active {
+      border-color: var(--accent-sky);
+      background: rgba(2, 132, 199, 0.10);
+    }
+
+    .shift-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .shift-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .shift-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 1.5px solid var(--input-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: transparent;
+    }
+
+    .shift-card.active .shift-check {
+      background: var(--accent-sky);
+      border-color: var(--accent-sky);
+      color: #ffffff;
+    }
+
+    .shift-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .shift-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Step 2: Total Sales Input */
+    .currency-box {
+      background: var(--input-bg);
+      border: 1.5px solid var(--input-border);
+      border-radius: 20px;
+      padding: 16px;
+    }
+
+    .currency-box:focus-within {
+      border-color: var(--accent-sky);
+    }
+
+    .currency-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .currency-symbol {
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .currency-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .preset-chips {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .chip-btn {
+      background: var(--glass-card-inner);
+      border: 1px solid var(--input-border);
+      color: var(--text-primary);
+      border-radius: 12px;
+      padding: 9px 4px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .preview-strip {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--input-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+
+    /* Step 3: Denominations List */
+    .denom-scroll {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 48dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-right: 2px;
+    }
+
+    .denom-row {
+      background: var(--glass-card-inner);
+      border: 1px solid var(--input-border);
+      border-radius: 16px;
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      contain: layout style paint;
+    }
+
+    .denom-badge {
+      min-width: 64px;
+      padding: 5px 8px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .denom-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step-mini-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      color: var(--text-primary);
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .denom-input {
+      width: 52px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      color: var(--text-primary);
+      text-align: center;
+      font-size: 16px;
+      font-weight: 800;
+      outline: none;
+    }
+
+    .denom-input:focus {
+      border-color: var(--accent-sky);
+    }
+
+    .denom-sub {
+      min-width: 82px;
+      text-align: right;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .denom-sub.has-val {
+      color: var(--accent-emerald);
+    }
+
+    .summary-bar {
+      background: var(--glass-card-inner);
+      border: 1px solid var(--input-border);
+      border-radius: 18px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Step 4: Cash Outs */
+    .cashout-form {
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 18px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cashout-inputs {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 8px;
+    }
+
+    .text-input {
+      width: 100%;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--glass-card-inner);
+      border: 1px solid var(--input-border);
+      padding: 0 12px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-color: var(--accent-sky);
+    }
+
+    .cashout-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 27dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .cashout-item {
+      background: var(--glass-card-inner);
+      border: 1px solid var(--input-border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .del-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: rgba(225, 29, 72, 0.14);
+      color: var(--accent-rose);
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Step 5: Thermal Printer Slot & Paper Receipt */
+    .printer-slot {
+      background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 18px;
+      padding: 12px 14px;
+      color: #f8fafc;
+    }
+
+    .printer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .printer-led {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: #34d399;
+    }
+
+    .printer-mouth {
+      height: 9px;
+      border-radius: 999px;
+      background: #020617;
+    }
+
+    .receipt-viewport {
+      overflow-y: auto;
+      overflow-x: hidden;
+      max-height: 55dvh;
+      padding: 2px 6px 14px;
+      margin-top: -5px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .receipt-wrapper {
+      max-width: 340px;
+      margin: 0 auto;
+      transform-origin: top center;
+      will-change: transform, opacity;
+    }
+
+    .receipt-paper {
+      background: #fcfcf9;
+      color: #18181b;
+      padding: 18px 18px 20px;
+      font-size: 12px;
+      line-height: 1.5;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+    }
+
+    .receipt-zig-top {
+      height: 7px;
+      background:
+        linear-gradient(-45deg, #fcfcf9 4px, transparent 0),
+        linear-gradient(45deg, #fcfcf9 4px, transparent 0);
+      background-position: left bottom;
+      background-repeat: repeat-x;
+      background-size: 8px 8px;
+    }
+
+    .receipt-zig-bottom {
+      height: 9px;
+      background:
+        linear-gradient(-45deg, transparent 5px, #fcfcf9 0),
+        linear-gradient(45deg, transparent 5px, #fcfcf9 0);
+      background-position: left top;
+      background-repeat: repeat-x;
+      background-size: 10px 10px;
+    }
+
+    .rcpt-divider {
+      border-top: 1.5px dashed #a1a1aa;
+      margin: 10px 0;
+    }
+
+    .rcpt-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    /* GPU-only Thermal Print Feed Animation */
+    @keyframes thermalFeedGPU {
+      0% {
+        opacity: 0.2;
+        transform: translate3d(0, -100%, 0);
+      }
+      65% {
+        opacity: 1;
+        transform: translate3d(0, 2%, 0);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    .animate-print {
+      animation: thermalFeedGPU 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Footer Navigation */
+    .app-footer {
+      padding-top: 10px;
+    }
+
+    .nav-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Toast Pill */
+    .toast-pill {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      left: 50%;
+      z-index: 60;
+      transform: translate3d(-50%, -18px, 0);
+      opacity: 0;
+      pointer-events: none;
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-fg);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      transition: transform 0.2s var(--spring-ease), opacity 0.2s ease;
+    }
+
+    .toast-pill.show {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0);
+    }
+
+    /* ==========================================================================
+       PRE-PRINT VARIANCE CHECK & CASH ADJUSTMENT ADVISOR MODAL
+       ========================================================================== */
+    .advisor-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 6, 23, 0.62);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .advisor-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .advisor-sheet {
+      width: 100%;
+      max-width: 420px;
+      background: var(--modal-sheet-bg);
+      color: var(--text-primary);
+      border: 1px solid var(--glass-border);
+      border-radius: 28px;
+      padding: 20px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+      transform: translate3d(0, 100%, 0);
+      transition: transform 0.26s var(--spring-ease);
+      will-change: transform;
+    }
+
+    .advisor-backdrop.open .advisor-sheet {
+      transform: translate3d(0, 0, 0);
+    }
+
+    @media (min-width: 600px) {
+      .advisor-backdrop {
+        align-items: center;
+      }
+      .advisor-sheet {
+        transform: translate3d(0, 18px, 0) scale(0.97);
+      }
+      .advisor-backdrop.open .advisor-sheet {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    .advisor-suggestion-box {
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin: 12px 0;
+    }
+
+    .advisor-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .denom-chip {
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      background: rgba(2, 132, 199, 0.14);
+      color: var(--accent-sky);
+    }
+
+    .advisor-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .advisor-secondary-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Lightweight Toast Notification -->
+  <div id="toast" class="toast-pill" role="status" aria-live="polite">
+    <span id="toast-dot" style="width:8px;height:8px;border-radius:999px;background:#34d399;"></span>
+    <span id="toast-msg">Ready</span>
+  </div>
+
+  <!-- Main App Shell -->
+  <div class="app-shell">
+
+    <!-- Top Header & Auto/Light/Dark Switcher -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand-group">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">Sales Tally</h1>
+            <p id="header-subtitle" class="brand-sub">Step 1 of 5 • Shift Setup</p>
+          </div>
+        </div>
+
+        <!-- Auto / Light / Dark Mode Switcher -->
+        <div class="theme-segment" role="group" aria-label="Theme Mode">
+          <button type="button" id="theme-auto" class="theme-btn active" onclick="setThemeMode('auto')">Auto</button>
+          <button type="button" id="theme-light" class="theme-btn" onclick="setThemeMode('light')">Light</button>
+          <button type="button" id="theme-dark" class="theme-btn" onclick="setThemeMode('dark')">Dark</button>
+        </div>
+      </div>
+
+      <!-- 5-Step Progress Indicator -->
+      <div class="progress-track">
+        <div id="prog-1" class="progress-seg active"></div>
+        <div id="prog-2" class="progress-seg"></div>
+        <div id="prog-3" class="progress-seg"></div>
+        <div id="prog-4" class="progress-seg"></div>
+        <div id="prog-5" class="progress-seg"></div>
+      </div>
+    </header>
+
+    <!-- ========================================================================
+         5-STEP PAGE-PER-PAGE WIZARD
+         ======================================================================== -->
+    <main class="wizard-main">
+
+      <!-- STEP 1: AUTOMATIC DATE & AM/PM SALES -->
+      <section id="step-1" class="step-page active">
+        <div class="liquid-card">
+          <span class="badge-pill">Step 1 • Shift</span>
+          <h2 class="page-title">Select Sales Shift</h2>
+          <p class="page-desc">Date is automatic. Choose whether you are tallying AM or PM sales.</p>
+
+          <div style="margin-top: 18px;">
+            <label for="date-picker" class="field-label">Sales Date</label>
+            <div class="date-box tap-btn" onclick="openDatePicker()">
+              <div class="date-box-left">
+                <div class="date-icon-wrap">
+                  <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                </div>
+                <div>
+                  <div id="formatted-date-display" class="date-main-text">November 27, 2026</div>
+                  <div id="day-name-display" class="date-sub-text">Friday • Auto-detected</div>
+                </div>
+              </div>
+              <span class="edit-chip">Edit</span>
+            </div>
+            <input type="date" id="date-picker" class="sr-only" />
+          </div>
+
+          <div style="margin-top: 18px;">
+            <span class="field-label">Choose Shift</span>
+            <div class="shift-grid">
+              <button type="button" id="btn-shift-am" class="shift-card tap-btn active" onclick="selectShift('AM')">
+                <div class="shift-card-top">
+                  <div class="shift-icon" style="background:rgba(217,119,6,0.15);color:#d97706;">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                  </div>
+                  <span class="shift-check">✓</span>
+                </div>
+                <div>
+                  <div class="shift-title">AM SALES</div>
+                  <div class="shift-sub">Morning Shift</div>
+                </div>
+              </button>
+
+              <button type="button" id="btn-shift-pm" class="shift-card tap-btn" onclick="selectShift('PM')">
+                <div class="shift-card-top">
+                  <div class="shift-icon" style="background:rgba(99,102,241,0.16);color:#6366f1;">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                    </svg>
+                  </div>
+                  <span class="shift-check">✓</span>
+                </div>
+                <div>
+                  <div class="shift-title">PM SALES</div>
+                  <div class="shift-sub">Afternoon / Closing</div>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 2: TOTAL SALES INPUT -->
+      <section id="step-2" class="step-page">
+        <div class="liquid-card">
+          <span id="step2-shift-pill" class="badge-pill">AM SALES</span>
+          <h2 class="page-title">Enter Total Sales</h2>
+          <p class="page-desc">Type the gross total sales recorded for this shift.</p>
+
+          <div class="currency-box" style="margin-top: 16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="field-label" style="margin:0;">Total Sales Amount</span>
+              <button type="button" class="tap-btn edit-chip" style="border:none;" onclick="clearTotalSales()">Clear</button>
+            </div>
+
+            <div class="currency-row">
+              <span class="currency-symbol">₱</span>
+              <input
+                type="number"
+                inputmode="decimal"
+                step="0.01"
+                min="0"
+                id="total-sales-input"
+                placeholder="0.00"
+                class="currency-input mono"
+              />
+            </div>
+
+            <div class="preset-chips">
+              <button type="button" class="chip-btn tap-btn mono" onclick="addSalesPreset(100)">+100</button>
+              <button type="button" class="chip-btn tap-btn mono" onclick="addSalesPreset(500)">+500</button>
+              <button type="button" class="chip-btn tap-btn mono" onclick="addSalesPreset(1000)">+1,000</button>
+              <button type="button" class="chip-btn tap-btn mono" onclick="addSalesPreset(5000)">+5,000</button>
+            </div>
+
+            <div class="preview-strip">
+              <span style="color:var(--text-muted);font-weight:600;">Formatted Total:</span>
+              <span id="total-sales-preview" class="mono" style="font-weight:800;color:var(--accent-emerald);">₱0.00</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 3: DENOMINATIONS COUNTER -->
+      <section id="step-3" class="step-page">
+        <div class="liquid-card" style="padding: 16px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <div>
+              <h2 class="page-title" style="font-size:19px;">Cash Denominations</h2>
+              <p class="page-desc">Count bills & coins in drawer</p>
+            </div>
+            <button type="button" class="tap-btn edit-chip" style="border:none;" onclick="resetDenominations()">Reset</button>
+          </div>
+
+          <div id="denominations-list" class="denom-scroll"></div>
+
+          <div class="summary-bar" style="margin-top: 10px;">
+            <div>
+              <div class="field-label" style="margin:0;">Cash on Hand</div>
+              <div id="denom-total-pieces" style="font-size:11px;color:var(--text-muted);font-weight:600;">0 pcs counted</div>
+            </div>
+            <div id="denom-running-total" class="mono" style="font-size:20px;font-weight:800;color:var(--accent-emerald);">₱0.00</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 4: CASH OUTS -->
+      <section id="step-4" class="step-page">
+        <div class="liquid-card" style="padding: 18px;">
+          <div>
+            <h2 class="page-title" style="font-size:20px;">Cash Outs</h2>
+            <p class="page-desc">Add payouts or expenses (e.g. LAARNIE - 500). Optional.</p>
+          </div>
+
+          <div class="cashout-form" style="margin-top: 12px;">
+            <div class="cashout-inputs">
+              <div>
+                <label for="cashout-name" class="field-label">Name / Item</label>
+                <input type="text" id="cashout-name" placeholder="LAARNIE" autocomplete="off" class="text-input" style="text-transform:uppercase;" />
+              </div>
+              <div>
+                <label for="cashout-amount" class="field-label">Amount (₱)</label>
+                <input type="number" inputmode="decimal" step="0.01" min="0" id="cashout-amount" placeholder="500" class="text-input mono" />
+              </div>
+            </div>
+
+            <button type="button" class="tap-btn btn-secondary" style="min-height:42px;border-radius:13px;font-size:13px;" onclick="addCashOut()">
+              + Add Cash Out
+            </button>
+          </div>
+
+          <div id="cashout-list" class="cashout-list" style="margin-top: 10px;"></div>
+
+          <div class="summary-bar" style="margin-top: 10px;">
+            <div>
+              <div class="field-label" style="margin:0;">Total Cash Out</div>
+              <div id="expected-cash-hint" style="font-size:11px;color:var(--text-muted);font-weight:600;">Expected Cash: ₱0.00</div>
+            </div>
+            <div id="cashout-running-total" class="mono" style="font-size:18px;font-weight:800;color:var(--accent-amber);">₱0.00</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 5: RECEIPT PAPER UI & THERMAL PRINT -->
+      <section id="step-5" class="step-page">
+        <div class="printer-slot">
+          <div class="printer-top">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span id="printer-led" class="printer-led"></span>
+              <span id="printer-status-text" style="font-size:11px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;">Thermal Receipt Ready</span>
+            </div>
+            <button type="button" class="tap-btn" style="background:transparent;color:#38bdf8;font-size:11px;font-weight:700;" onclick="triggerPrintAnimation()">
+              ↻ Reprint
+            </button>
+          </div>
+          <div class="printer-mouth"></div>
+        </div>
+
+        <div class="receipt-viewport">
+          <div id="receipt-capture-area" class="receipt-wrapper">
+            <div class="receipt-zig-top"></div>
+
+            <div class="receipt-paper mono">
+              <div style="text-align:center;">
+                <div style="font-size:10px;font-weight:700;letter-spacing:0.16em;color:#71717a;">STORE RECONCILIATION</div>
+                <div id="rcpt-header-title" style="font-size:13px;font-weight:800;color:#09090b;margin-top:3px;">
+                  NOVEMBER 27, 2026 - AM SALES
+                </div>
+              </div>
+
+              <div class="rcpt-divider"></div>
+
+              <div>
+                <div style="font-weight:800;margin-bottom:4px;">LIST OF CASH OUTS</div>
+                <div id="rcpt-cashouts"></div>
+              </div>
+
+              <div class="rcpt-divider"></div>
+
+              <div style="font-weight:700;display:flex;flex-direction:column;gap:4px;">
+                <div class="rcpt-row">
+                  <span>TOTAL SALES</span>
+                  <span>= <span id="rcpt-total-sales">₱0.00</span></span>
+                </div>
+                <div class="rcpt-row">
+                  <span>TOTAL CASH OUT</span>
+                  <span>= <span id="rcpt-total-cashout">₱0.00</span></span>
+                </div>
+                <div class="rcpt-row">
+                  <span>CASH ON HAND</span>
+                  <span>= <span id="rcpt-cash-on-hand">₱0.00</span></span>
+                </div>
+                <div class="rcpt-row" style="border-top:1px solid #d4d4d8;padding-top:5px;margin-top:2px;font-weight:800;">
+                  <span>OVER/SHORT</span>
+                  <span id="rcpt-over-short">= ₱0.00 (EXACT)</span>
+                </div>
+              </div>
+
+              <div class="rcpt-divider"></div>
+
+              <div>
+                <div style="font-weight:800;margin-bottom:5px;">DENOMINATIONS</div>
+                <div id="rcpt-denominations" style="display:flex;flex-direction:column;gap:3px;font-size:11.5px;"></div>
+              </div>
+
+              <div class="rcpt-divider"></div>
+
+              <div style="text-align:center;font-size:10px;color:#71717a;">
+                <div>*** END OF SHIFT REPORT ***</div>
+                <div id="rcpt-timestamp" style="margin-top:2px;"></div>
+              </div>
+            </div>
+
+            <div class="receipt-zig-bottom"></div>
+          </div>
+        </div>
+
+        <button type="button" id="btn-save-photo" class="tap-btn btn-primary" style="width:100%;" onclick="saveReceiptAsPhoto()">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>Save Receipt as Photo</span>
+        </button>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation -->
+    <footer class="app-footer">
+      <div class="nav-row">
+        <button type="button" id="btn-back" class="tap-btn btn-secondary" style="display:none;flex:1;" onclick="prevStep()">
+          ← Back
+        </button>
+        <button type="button" id="btn-next" class="tap-btn btn-primary" style="flex:2;" onclick="nextStep()">
+          <span id="btn-next-label">Continue</span>
+          <span id="btn-next-arrow">→</span>
+        </button>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- ==========================================================================
+       PRE-PRINT VARIANCE CHECK & CASH ADJUSTMENT ADVISOR MODAL
+       ========================================================================== -->
+  <div id="advisor-modal" class="advisor-backdrop" role="dialog" aria-modal="true" aria-labelledby="advisor-title">
+    <div class="advisor-sheet">
+      <div id="advisor-badge" class="badge-pill" style="margin-bottom:6px;">Variance Alert</div>
+      <h3 id="advisor-title" class="page-title" style="font-size:20px;">Cash Variance Detected</h3>
+      <p id="advisor-desc" class="page-desc" style="margin-top:4px;"></p>
+
+      <div class="advisor-suggestion-box">
+        <div id="advisor-suggestion-label" class="field-label" style="margin-bottom:4px;">Suggested Adjustment</div>
+        <div id="advisor-suggestion-main" style="font-size:15px;font-weight:800;"></div>
+        <div id="advisor-chips" class="advisor-chips"></div>
+      </div>
+
+      <div class="advisor-actions">
+        <button type="button" id="advisor-apply-btn" class="tap-btn btn-primary" style="width:100%;" onclick="applyAdvisorAdjustment()">
+          Apply Adjustment & Print
+        </button>
+        <div class="advisor-secondary-row">
+          <button type="button" class="tap-btn btn-secondary" style="min-height:44px;font-size:13px;" onclick="recountFromAdvisor()">
+            Recount Cash
+          </button>
+          <button type="button" class="tap-btn btn-secondary" style="min-height:44px;font-size:13px;" onclick="forcePrintAnyway()">
+            Print Anyway
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       ULTRA-FAST VANILLA JS ENGINE (ZERO BLOAT, DIRECT DOM UPDATES)
+       ========================================================================== -->
+  <script>
+    const DENOMINATIONS = [1000, 500, 200, 100, 50, 20, 10, 5, 1];
+    const MAX_ACCEPTABLE_OVER = 30; // ₱1 to ₱30 over prints immediately
+
+    const STEP_META = {
+      1: { sub: "Step 1 of 5 • Shift Setup", next: "Continue" },
+      2: { sub: "Step 2 of 5 • Gross Sales", next: "Next: Count Cash" },
+      3: { sub: "Step 3 of 5 • Cash Count", next: "Next: Cash Outs" },
+      4: { sub: "Step 4 of 5 • Cash Outs", next: "Compute & Print" },
+      5: { sub: "Step 5 of 5 • Final Receipt", next: "New Entry" }
+    };
+
+    const state = {
+      step: 1,
+      themeMode: "auto",
+      dateISO: "",
+      formattedDate: "",
+      shift: "AM",
+      totalSales: 0,
+      counts: { 1000: 0, 500: 0, 200: 0, 100: 0, 50: 0, 20: 0, 10: 0, 5: 0, 1: 0 },
+      cashOuts: [],
+      pendingAdjustment: null // { type: 'add'|'remove', deltaCounts: { denom: qty } }
+    };
+
+    // Fast Currency Formatter
+    const phpFormatter = new Intl.NumberFormat("en-PH", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+
+    function formatPHP(val, symbol = true) {
+      const num = Number(val) || 0;
+      const str = phpFormatter.format(num);
+      return symbol ? `₱${str}` : str;
+    }
+
+    // Toast Feedback
+    let toastTimer = null;
+    function showToast(msg, isWarn = false) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toast-msg").textContent = msg;
+      document.getElementById("toast-dot").style.background = isWarn ? "#fb7185" : "#34d399";
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2000);
+    }
+
+    /* --------------------------------------------------------------------------
+       THEME ENGINE (AUTO / LIGHT / DARK)
+       -------------------------------------------------------------------------- */
+    const darkMediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+    function setThemeMode(mode) {
+      state.themeMode = mode;
+      try { localStorage.setItem("sales_tally_theme", mode); } catch (_) {}
+
+      document.getElementById("theme-auto").classList.toggle("active", mode === "auto");
+      document.getElementById("theme-light").classList.toggle("active", mode === "light");
+      document.getElementById("theme-dark").classList.toggle("active", mode === "dark");
+
+      applyResolvedTheme();
+    }
+
+    function applyResolvedTheme() {
+      const isDark = state.themeMode === "dark" || (state.themeMode === "auto" && darkMediaQuery.matches);
+      document.documentElement.classList.toggle("dark", isDark);
+      document.getElementById("meta-theme-color").setAttribute("content", isDark ? "#090d16" : "#eef2f9");
+    }
+
+    darkMediaQuery.addEventListener("change", () => {
+      if (state.themeMode === "auto") applyResolvedTheme();
+    });
+
+    /* --------------------------------------------------------------------------
+       STEP 1: DATE & AM/PM SHIFT
+       -------------------------------------------------------------------------- */
+    function initDateAndShift() {
+      const now = new Date();
+      const iso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      const picker = document.getElementById("date-picker");
+      picker.value = iso;
+      updateDateDisplay(iso, true);
+      selectShift(now.getHours() < 12 ? "AM" : "PM");
+
+      picker.addEventListener("change", (e) => {
+        if (e.target.value) updateDateDisplay(e.target.value, false);
+      });
+    }
+
+    function openDatePicker() {
+      const picker = document.getElementById("date-picker");
+      if (picker.showPicker) {
+        try { picker.showPicker(); return; } catch (_) {}
+      }
+      picker.focus();
+      picker.click();
+    }
+
+    function updateDateDisplay(iso, isAuto) {
+      state.dateISO = iso;
+      const [y, m, d] = iso.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      state.formattedDate = dt.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+      const weekday = dt.toLocaleDateString("en-US", { weekday: "long" });
+
+      document.getElementById("formatted-date-display").textContent = state.formattedDate;
+      document.getElementById("day-name-display").textContent = `${weekday} • ${isAuto ? "Auto-detected" : "Custom date"}`;
+    }
+
+    function selectShift(shift) {
+      state.shift = shift;
+      document.getElementById("btn-shift-am").classList.toggle("active", shift === "AM");
+      document.getElementById("btn-shift-pm").classList.toggle("active", shift === "PM");
+      document.getElementById("step2-shift-pill").textContent = `${shift} SALES • ${state.formattedDate}`;
+    }
+
+    /* --------------------------------------------------------------------------
+       STEP 2: TOTAL SALES
+       -------------------------------------------------------------------------- */
+    function initSalesInput() {
+      const input = document.getElementById("total-sales-input");
+      const preview = document.getElementById("total-sales-preview");
+
+      input.addEventListener("input", () => {
+        const val = parseFloat(input.value);
+        state.totalSales = isNaN(val) || val < 0 ? 0 : val;
+        preview.textContent = formatPHP(state.totalSales);
+      });
+
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          nextStep();
+        }
+      });
+    }
+
+    function addSalesPreset(amount) {
+      state.totalSales = Number((state.totalSales + amount).toFixed(2));
+      const input = document.getElementById("total-sales-input");
+      input.value = state.totalSales;
+      document.getElementById("total-sales-preview").textContent = formatPHP(state.totalSales);
+    }
+
+    function clearTotalSales() {
+      state.totalSales = 0;
+      const input = document.getElementById("total-sales-input");
+      input.value = "";
+      document.getElementById("total-sales-preview").textContent = "₱0.00";
+      input.focus();
+    }
+
+    /* --------------------------------------------------------------------------
+       STEP 3: DENOMINATIONS (DIRECT NODE UPDATES FOR ZERO LAG)
+       -------------------------------------------------------------------------- */
+    function buildDenominationsList() {
+      const list = document.getElementById("denominations-list");
+      const frag = document.createDocumentFragment();
+
+      DENOMINATIONS.forEach((denom) => {
+        const badgeStyle = denom >= 500
+          ? "background:rgba(217,119,6,0.15);color:#d97706;"
+          : denom >= 100
+          ? "background:rgba(2,132,199,0.15);color:#0284c7;"
+          : "background:rgba(5,150,105,0.15);color:#059669;";
+
+        const row = document.createElement("div");
+        row.className = "denom-row";
+        row.innerHTML = `
+          <div class="denom-badge mono" style="${badgeStyle}">₱${denom}</div>
+          <div class="denom-controls">
+            <button type="button" class="step-mini-btn tap-btn" aria-label="Decrease ₱${denom}" onclick="adjustDenom(${denom}, -1)">−</button>
+            <input type="number" inputmode="numeric" min="0" id="denom-in-${denom}" placeholder="0" class="denom-input mono" oninput="onDenomInput(${denom}, this.value)" />
+            <button type="button" class="step-mini-btn tap-btn" aria-label="Increase ₱${denom}" onclick="adjustDenom(${denom}, 1)">+</button>
+          </div>
+          <div id="denom-sub-${denom}" class="denom-sub mono">₱0.00</div>
+        `;
+        frag.appendChild(row);
+      });
+
+      list.appendChild(frag);
+    }
+
+    function adjustDenom(denom, delta) {
+      const next = Math.max(0, (state.counts[denom] || 0) + delta);
+      state.counts[denom] = next;
+      document.getElementById(`denom-in-${denom}`).value = next === 0 ? "" : next;
+      refreshSingleDenom(denom);
+      refreshCashOnHandTotals();
+    }
+
+    function onDenomInput(denom, raw) {
+      const parsed = parseInt(raw, 10);
+      state.counts[denom] = isNaN(parsed) || parsed < 0 ? 0 : parsed;
+      refreshSingleDenom(denom);
+      refreshCashOnHandTotals();
+    }
+
+    function refreshSingleDenom(denom) {
+      const sub = denom * (state.counts[denom] || 0);
+      const el = document.getElementById(`denom-sub-${denom}`);
+      el.textContent = formatPHP(sub);
+      el.classList.toggle("has-val", sub > 0);
+    }
+
+    function refreshCashOnHandTotals() {
+      let total = 0;
+      let pcs = 0;
+      for (let i = 0; i < DENOMINATIONS.length; i++) {
+        const d = DENOMINATIONS[i];
+        const c = state.counts[d] || 0;
+        total += d * c;
+        pcs += c;
+      }
+      document.getElementById("denom-running-total").textContent = formatPHP(total);
+      document.getElementById("denom-total-pieces").textContent = `${pcs} ${pcs === 1 ? "pc" : "pcs"} counted`;
+    }
+
+    function resetDenominations() {
+      DENOMINATIONS.forEach((d) => {
+        state.counts[d] = 0;
+        document.getElementById(`denom-in-${d}`).value = "";
+        refreshSingleDenom(d);
+      });
+      refreshCashOnHandTotals();
+      showToast("Denominations reset");
+    }
+
+    function getCashOnHand() {
+      let sum = 0;
+      for (let i = 0; i < DENOMINATIONS.length; i++) {
+        const d = DENOMINATIONS[i];
+        sum += d * (state.counts[d] || 0);
+      }
+      return sum;
+    }
+
+    /* --------------------------------------------------------------------------
+       STEP 4: CASH OUTS
+       -------------------------------------------------------------------------- */
+    function initCashOutEvents() {
+      const nameEl = document.getElementById("cashout-name");
+      const amtEl = document.getElementById("cashout-amount");
+
+      nameEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); amtEl.focus(); }
+      });
+
+      amtEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); addCashOut(); }
+      });
+
+      renderCashOuts();
+    }
+
+    function addCashOut() {
+      const nameEl = document.getElementById("cashout-name");
+      const amtEl = document.getElementById("cashout-amount");
+      const name = nameEl.value.trim().toUpperCase();
+      const amount = parseFloat(amtEl.value);
+
+      if (!name) {
+        showToast("Enter cash out name", true);
+        nameEl.focus();
+        return;
+      }
+      if (isNaN(amount) || amount <= 0) {
+        showToast("Enter valid amount", true);
+        amtEl.focus();
+        return;
+      }
+
+      state.cashOuts.push({ id: Date.now() + Math.random(), name, amount });
+      nameEl.value = "";
+      amtEl.value = "";
+      nameEl.focus();
+      renderCashOuts();
+    }
+
+    function removeCashOut(id) {
+      state.cashOuts = state.cashOuts.filter((x) => x.id !== id);
+      renderCashOuts();
+    }
+
+    function getTotalCashOut() {
+      return state.cashOuts.reduce((acc, item) => acc + item.amount, 0);
+    }
+
+    function renderCashOuts() {
+      const list = document.getElementById("cashout-list");
+      const totalCashOut = getTotalCashOut();
+      const expectedCash = Math.max(0, state.totalSales - totalCashOut);
+
+      document.getElementById("cashout-running-total").textContent = formatPHP(totalCashOut);
+      document.getElementById("expected-cash-hint").textContent = `Expected Cash: ${formatPHP(expectedCash)}`;
+
+      if (state.cashOuts.length === 0) {
+        list.innerHTML = `<div style="border:1.5px dashed var(--input-border);border-radius:14px;padding:18px;text-align:center;font-size:12px;color:var(--text-muted);font-weight:600;">No cash outs added yet.</div>`;
+        return;
+      }
+
+      list.innerHTML = state.cashOuts.map((item) => `
+        <div class="cashout-item">
+          <span style="font-size:13px;font-weight:800;letter-spacing:0.01em;">${escapeHTML(item.name)}</span>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="mono" style="font-size:13px;font-weight:800;color:var(--accent-amber);">${formatPHP(item.amount)}</span>
+            <button type="button" class="tap-btn del-btn" aria-label="Remove" onclick="removeCashOut(${item.id})">×</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    /* --------------------------------------------------------------------------
+       PRE-PRINT VARIANCE CHECK & CASH ADJUSTMENT ADVISOR
+       Rules:
+       - Exact (₱0) OR Over between ₱1 and ₱30: prints immediately!
+       - Short (< ₱0): warns and suggests bills/coins to add to cover shortage.
+       - Over (> ₱30): warns and suggests bills/coins to remove from drawer so
+         an acceptable ₱1 to ₱30 over remains (at least ₱1, max ₱30).
+       -------------------------------------------------------------------------- */
+    function handleComputeAndPrint() {
+      // Auto-add pending typed cash out if user forgot to tap "+ Add Cash Out"
+      const pendingName = document.getElementById("cashout-name").value.trim();
+      const pendingAmt = parseFloat(document.getElementById("cashout-amount").value);
+      if (pendingName && !isNaN(pendingAmt) && pendingAmt > 0) {
+        addCashOut();
+      }
+
+      const totalSales = state.totalSales;
+      const totalCashOut = getTotalCashOut();
+      const cashOnHand = getCashOnHand();
+      const expectedCash = totalSales - totalCashOut;
+      const variance = Number((cashOnHand - expectedCash).toFixed(2));
+
+      // Rule: Exact (0) or acceptable Over (1 to 30) -> proceed straight to print!
+      if (variance >= 0 && variance <= MAX_ACCEPTABLE_OVER) {
+        proceedToReceipt(false);
+        return;
+      }
+
+      openVarianceAdvisor(variance);
+    }
+
+    function buildAddBreakdown(amountNeeded) {
+      let rem = Math.ceil(amountNeeded);
+      const delta = {};
+      DENOMINATIONS.forEach((d) => {
+        const qty = Math.floor(rem / d);
+        if (qty > 0) {
+          delta[d] = qty;
+          rem -= qty * d;
+        }
+      });
+      return delta;
+    }
+
+    function buildRemoveBreakdownForOver(overAmount) {
+      // Goal: remove enough from actual drawer bills/coins so remaining over is in [1, 30]
+      // Minimum to remove = overAmount - 30; Maximum to remove = overAmount - 1
+      const minRemove = Math.ceil(overAmount - MAX_ACCEPTABLE_OVER);
+      const maxRemove = Math.floor(overAmount - 1);
+
+      // Search best combination using available drawer denominations (small subset DP up to overAmount)
+      const limit = Math.floor(overAmount);
+      const dp = new Array(limit + 1).fill(null);
+      dp[0] = {};
+
+      DENOMINATIONS.forEach((denom) => {
+        const avail = state.counts[denom] || 0;
+        for (let c = 0; c < avail; c++) {
+          for (let s = limit - denom; s >= 0; s--) {
+            if (dp[s] !== null && dp[s + denom] === null) {
+              const nextCombo = { ...dp[s] };
+              nextCombo[denom] = (nextCombo[denom] || 0) + 1;
+              dp[s + denom] = nextCombo;
+            }
+          }
+        }
+      });
+
+      // Prefer leaving a small clean over (e.g., ₱5 to ₱20) within [minRemove, maxRemove]
+      let bestSum = -1;
+      for (let s = maxRemove; s >= Math.max(1, minRemove); s--) {
+        if (dp[s] !== null) {
+          bestSum = s;
+          break;
+        }
+      }
+
+      if (bestSum > 0) {
+        return { delta: dp[bestSum], removedTotal: bestSum, remainingOver: Number((overAmount - bestSum).toFixed(2)) };
+      }
+
+      // Fallback if drawer only has large bills (e.g., single ₱1000 bill)
+      return { delta: null, removedTotal: 0, remainingOver: overAmount };
+    }
+
+    function openVarianceAdvisor(variance) {
+      const modal = document.getElementById("advisor-modal");
+      const badge = document.getElementById("advisor-badge");
+      const title = document.getElementById("advisor-title");
+      const desc = document.getElementById("advisor-desc");
+      const sugLabel = document.getElementById("advisor-suggestion-label");
+      const sugMain = document.getElementById("advisor-suggestion-main");
+      const chipsEl = document.getElementById("advisor-chips");
+      const applyBtn = document.getElementById("advisor-apply-btn");
+
+      chipsEl.innerHTML = "";
+
+      if (variance < 0) {
+        // SHORTAGE CASE
+        const shortAmt = Math.abs(variance);
+        const addDelta = buildAddBreakdown(shortAmt);
+        const addedTotal = Object.entries(addDelta).reduce((s, [d, q]) => s + Number(d) * q, 0);
+
+        state.pendingAdjustment = { type: "add", delta: addDelta };
+
+        badge.textContent = "Shortage Warning";
+        badge.style.background = "rgba(225,29,72,0.14)";
+        badge.style.color = "var(--accent-rose)";
+        title.textContent = `Short by ${formatPHP(shortAmt)}`;
+        desc.textContent = `Cash on hand is lower than expected sales. Add cash to balance the drawer before printing.`;
+
+        sugLabel.textContent = "Recommended Cash to Add";
+        sugMain.textContent = `Add +${formatPHP(addedTotal)} to reach ₱0.00 (or up to +₱30 over)`;
+
+        Object.entries(addDelta)
+          .sort((a, b) => Number(b[0]) - Number(a[0]))
+          .forEach(([d, q]) => {
+            chipsEl.innerHTML += `<span class="denom-chip mono">+${q} × ₱${d}</span>`;
+          });
+
+        applyBtn.style.display = "inline-flex";
+        applyBtn.textContent = `Auto-Add ${formatPHP(addedTotal)} & Print`;
+      } else {
+        // HIGH OVER (> ₱30) CASE
+        const plan = buildRemoveBreakdownForOver(variance);
+        state.pendingAdjustment = plan.delta ? { type: "remove", delta: plan.delta } : null;
+
+        badge.textContent = "High Over Warning (> ₱30)";
+        badge.style.background = "rgba(217,119,6,0.15)";
+        badge.style.color = "var(--accent-amber)";
+        title.textContent = `Over by ${formatPHP(variance)}`;
+        desc.textContent = `Maximum acceptable over without warning is ₱30.00. Reduce excess cash while keeping at least ₱1.00 over.`;
+
+        sugLabel.textContent = "Recommended Cash to Remove";
+        if (plan.delta) {
+          sugMain.textContent = `Remove -${formatPHP(plan.removedTotal)} → Leaves +${formatPHP(plan.remainingOver)} Over`;
+          Object.entries(plan.delta)
+            .sort((a, b) => Number(b[0]) - Number(a[0]))
+            .forEach(([d, q]) => {
+              chipsEl.innerHTML += `<span class="denom-chip mono" style="background:rgba(217,119,6,0.15);color:var(--accent-amber);">−${q} × ₱${d}</span>`;
+            });
+          applyBtn.style.display = "inline-flex";
+          applyBtn.textContent = `Remove ${formatPHP(plan.removedTotal)} & Print`;
+        } else {
+          sugMain.textContent = `Break a larger bill in your drawer so you can remove ~${formatPHP(variance - 10)} and leave ₱1–₱30 over.`;
+          applyBtn.style.display = "none";
+        }
+      }
+
+      modal.classList.add("open");
+    }
+
+    function closeVarianceAdvisor() {
+      document.getElementById("advisor-modal").classList.remove("open");
+    }
+
+    function applyAdvisorAdjustment() {
+      const adj = state.pendingAdjustment;
+      if (adj && adj.delta) {
+        Object.entries(adj.delta).forEach(([denomStr, qty]) => {
+          const d = Number(denomStr);
+          if (adj.type === "add") {
+            state.counts[d] = (state.counts[d] || 0) + qty;
+          } else {
+            state.counts[d] = Math.max(0, (state.counts[d] || 0) - qty);
+          }
+          const inEl = document.getElementById(`denom-in-${d}`);
+          if (inEl) inEl.value = state.counts[d] === 0 ? "" : state.counts[d];
+          refreshSingleDenom(d);
+        });
+        refreshCashOnHandTotals();
+        showToast("Cash adjusted & printing!");
+      }
+      closeVarianceAdvisor();
+      proceedToReceipt(false);
+    }
+
+    function recountFromAdvisor() {
+      closeVarianceAdvisor();
+      goToStep(3, true);
+    }
+
+    function forcePrintAnyway() {
+      closeVarianceAdvisor();
+      proceedToReceipt(false);
+    }
+
+    /* --------------------------------------------------------------------------
+       STEP 5: RECEIPT GENERATION & THERMAL PRINT ANIMATION
+       -------------------------------------------------------------------------- */
+    function renderReceiptContent() {
+      const totalSales = state.totalSales;
+      const totalCashOut = getTotalCashOut();
+      const cashOnHand = getCashOnHand();
+      const overShort = Number((cashOnHand - (totalSales - totalCashOut)).toFixed(2));
+
+      document.getElementById("rcpt-header-title").textContent =
+        `${state.formattedDate.toUpperCase()} - ${state.shift} SALES`;
+
+      const cashOutsEl = document.getElementById("rcpt-cashouts");
+      if (state.cashOuts.length === 0) {
+        cashOutsEl.innerHTML = `<div style="color:#71717a;font-style:italic;">NONE</div>`;
+      } else {
+        cashOutsEl.innerHTML = state.cashOuts.map((c) => `
+          <div class="rcpt-row">
+            <span>${escapeHTML(c.name)}</span>
+            <span>- ${formatPHP(c.amount, false)}</span>
+          </div>
+        `).join("");
+      }
+
+      document.getElementById("rcpt-total-sales").textContent = formatPHP(totalSales);
+      document.getElementById("rcpt-total-cashout").textContent = formatPHP(totalCashOut);
+      document.getElementById("rcpt-cash-on-hand").textContent = formatPHP(cashOnHand);
+
+      const osEl = document.getElementById("rcpt-over-short");
+      if (Math.abs(overShort) < 0.005) {
+        osEl.textContent = `= ₱0.00 (EXACT)`;
+        osEl.style.color = "#047857";
+      } else if (overShort > 0) {
+        osEl.textContent = `= +${formatPHP(overShort)} (OVER)`;
+        osEl.style.color = "#0369a1";
+      } else {
+        osEl.textContent = `= -${formatPHP(Math.abs(overShort))} (SHORT)`;
+        osEl.style.color = "#be123c";
+      }
+
+      // Exact requested denomination list: 1000, 500, 200, 100, 50, 20, 10, 5, 1
+      document.getElementById("rcpt-denominations").innerHTML = DENOMINATIONS.map((d) => {
+        const qty = state.counts[d] || 0;
+        const val = d * qty;
+        return `
+          <div class="rcpt-row">
+            <span><strong>${String(d).padEnd(4, " ")}</strong> × ${qty}</span>
+            <span>= ${formatPHP(val)}</span>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("rcpt-timestamp").textContent =
+        `Printed ${new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`;
+    }
+
+    function triggerPrintAnimation() {
+      const el = document.getElementById("receipt-capture-area");
+      const status = document.getElementById("printer-status-text");
+      el.classList.remove("animate-print");
+      void el.offsetWidth;
+      el.classList.add("animate-print");
+      status.textContent = "Printing Receipt...";
+      setTimeout(() => { status.textContent = "Thermal Receipt Ready"; }, 850);
+    }
+
+    /* --------------------------------------------------------------------------
+       INSTANT OFFLINE HIGH-RES PNG RECEIPT PHOTO GENERATOR (PURE CANVAS)
+       -------------------------------------------------------------------------- */
+    function saveReceiptAsPhoto() {
+      const totalSales = state.totalSales;
+      const totalCashOut = getTotalCashOut();
+      const cashOnHand = getCashOnHand();
+      const overShort = Number((cashOnHand - (totalSales - totalCashOut)).toFixed(2));
+
+      const overShortText = Math.abs(overShort) < 0.005
+        ? `₱0.00 (EXACT)`
+        : overShort > 0
+        ? `+${formatPHP(overShort)} (OVER)`
+        : `-${formatPHP(Math.abs(overShort))} (SHORT)`;
+
+      const rows = [
+        { text: "STORE RECONCILIATION", align: "center", size: 13, color: "#71717a" },
+        { text: `${state.formattedDate.toUpperCase()} - ${state.shift} SALES`, align: "center", size: 17, bold: true },
+        { divider: true },
+        { text: "LIST OF CASH OUTS", bold: true }
+      ];
+
+      if (state.cashOuts.length === 0) {
+        rows.push({ text: "NONE", color: "#71717a" });
+      } else {
+        state.cashOuts.forEach((c) => {
+          rows.push({ left: c.name, right: `- ${formatPHP(c.amount, false)}` });
+        });
+      }
+
+      rows.push(
+        { divider: true },
+        { left: "TOTAL SALES", right: `= ${formatPHP(totalSales)}`, bold: true },
+        { left: "TOTAL CASH OUT", right: `= ${formatPHP(totalCashOut)}`, bold: true },
+        { left: "CASH ON HAND", right: `= ${formatPHP(cashOnHand)}`, bold: true },
+        { left: "OVER/SHORT", right: `= ${overShortText}`, bold: true, color: overShort < 0 ? "#be123c" : overShort > 0 ? "#0369a1" : "#047857" },
+        { divider: true },
+        { text: "DENOMINATIONS", bold: true }
+      );
+
+      DENOMINATIONS.forEach((d) => {
+        const qty = state.counts[d] || 0;
+        rows.push({
+          left: `${String(d).padEnd(4, " ")} x ${qty}`,
+          right: `= ${formatPHP(d * qty)}`
+        });
+      });
+
+      rows.push(
+        { divider: true },
+        { text: "*** END OF SHIFT REPORT ***", align: "center", size: 12, color: "#71717a" }
+      );
+
+      const scale = 2.5;
+      const width = 460;
+      const padX = 32;
+      const padY = 34;
+      const lineH = 28;
+      const height = padY * 2 + rows.length * lineH;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = width * scale;
+      canvas.height = height * scale;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(scale, scale);
+
+      // Paper base
+      ctx.fillStyle = "#fcfcf9";
+      ctx.fillRect(0, 0, width, height);
+
+      // Subtle border
+      ctx.strokeStyle = "#e4e4e7";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(1, 1, width - 2, height - 2);
+
+      rows.forEach((r, idx) => {
+        const y = padY + idx * lineH + 18;
+        if (r.divider) {
+          ctx.save();
+          ctx.strokeStyle = "#a1a1aa";
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.moveTo(padX, y - 6);
+          ctx.lineTo(width - padX, y - 6);
+          ctx.stroke();
+          ctx.restore();
+          return;
+        }
+
+        ctx.fillStyle = r.color || "#18181b";
+        ctx.font = `${r.bold ? "700" : "500"} ${r.size || 15}px monospace`;
+
+        if (r.align === "center") {
+          ctx.textAlign = "center";
+          ctx.fillText(r.text, width / 2, y);
+        } else if (r.left !== undefined) {
+          ctx.textAlign = "left";
+          ctx.fillText(r.left, padX, y);
+          ctx.textAlign = "right";
+          ctx.fillText(r.right, width - padX, y);
+        } else {
+          ctx.textAlign = "left";
+          ctx.fillText(r.text, padX, y);
+        }
+      });
+
+      const link = document.createElement("a");
+      link.download = `Sales_${state.dateISO}_${state.shift}.png`;
+      link.href = canvas.toDataURL("image/png");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast("Receipt saved as photo!");
+    }
+
+    /* --------------------------------------------------------------------------
+       WIZARD NAVIGATION
+       -------------------------------------------------------------------------- */
+    function goToStep(targetStep, isBack = false) {
+      state.step = targetStep;
+
+      for (let i = 1; i <= 5; i++) {
+        const page = document.getElementById(`step-${i}`);
+        page.classList.remove("active", "active-back");
+        if (i === targetStep) {
+          page.classList.add(isBack ? "active-back" : "active");
+        }
+        document.getElementById(`prog-${i}`).classList.toggle("active", i <= targetStep);
+      }
+
+      document.getElementById("header-subtitle").textContent = STEP_META[targetStep].sub;
+      document.getElementById("btn-next-label").textContent = STEP_META[targetStep].next;
+      document.getElementById("btn-next-arrow").style.display = targetStep === 5 ? "none" : "inline";
+      document.getElementById("btn-back").style.display = targetStep === 1 ? "none" : "inline-flex";
+
+      if (targetStep === 2) {
+        document.getElementById("step2-shift-pill").textContent = `${state.shift} SALES • ${state.formattedDate}`;
+      } else if (targetStep === 4) {
+        renderCashOuts();
+      }
+    }
+
+    function proceedToReceipt(isBack) {
+      goToStep(5, isBack);
+      renderReceiptContent();
+      triggerPrintAnimation();
+    }
+
+    function nextStep() {
+      if (state.step === 4) {
+        handleComputeAndPrint();
+      } else if (state.step < 5) {
+        goToStep(state.step + 1, false);
+      } else {
+        resetAll();
+      }
+    }
+
+    function prevStep() {
+      if (state.step > 1) {
+        goToStep(state.step - 1, true);
+      }
+    }
+
+    function resetAll() {
+      state.totalSales = 0;
+      document.getElementById("total-sales-input").value = "";
+      document.getElementById("total-sales-preview").textContent = "₱0.00";
+
+      DENOMINATIONS.forEach((d) => {
+        state.counts[d] = 0;
+        document.getElementById(`denom-in-${d}`).value = "";
+        refreshSingleDenom(d);
+      });
+      refreshCashOnHandTotals();
+
+      state.cashOuts = [];
+      document.getElementById("cashout-name").value = "";
+      document.getElementById("cashout-amount").value = "";
+      renderCashOuts();
+
+      initDateAndShift();
+      goToStep(1, true);
+      showToast("Ready for new shift");
+    }
+
+    // Boot Immediately
+    (function boot() {
+      let savedTheme = "auto";
+      try { savedTheme = localStorage.getItem("sales_tally_theme") || "auto"; } catch (_) {}
+      setThemeMode(savedTheme);
+      initDateAndShift();
+      initSalesInput();
+      buildDenominationsList();
+      initCashOutEvents();
+    })();
+  </script>
+</body>
+</html>
