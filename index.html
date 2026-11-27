@@ -1,0 +1,1967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Store Sales & Cash Reconciliation</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono for thermal receipt typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* ==========================================================================
+       iOS 27 LIQUID GLASS DESIGN SYSTEM (LIGHT & DARK MODE TOKENS)
+       ========================================================================== */
+    :root {
+      --spring-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --bounce-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+      /* Light Mode Liquid Glass Tokens */
+      --bg-base: #eef2f9;
+      --text-primary: #0f172a;
+      --text-secondary: rgba(15, 23, 42, 0.65);
+      --text-muted: rgba(15, 23, 42, 0.45);
+      --glass-surface: linear-gradient(145deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.46) 100%);
+      --glass-pill: rgba(255, 255, 255, 0.65);
+      --glass-subcard: rgba(255, 255, 255, 0.55);
+      --glass-input: rgba(255, 255, 255, 0.75);
+      --glass-border: rgba(255, 255, 255, 0.85);
+      --glass-rim: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.25) 50%, rgba(255, 255, 255, 0.75) 100%);
+      --glass-shadow: 0 20px 48px rgba(15, 23, 42, 0.1), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+      --primary-btn-bg: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      --primary-btn-text: #ffffff;
+      --primary-btn-shadow: 0 12px 28px rgba(15, 23, 42, 0.24);
+      --mesh-bg:
+        radial-gradient(circle at 12% 14%, rgba(56, 189, 248, 0.34) 0%, transparent 46%),
+        radial-gradient(circle at 86% 18%, rgba(168, 85, 247, 0.28) 0%, transparent 48%),
+        radial-gradient(circle at 50% 88%, rgba(16, 185, 129, 0.25) 0%, transparent 52%),
+        linear-gradient(165deg, #f8fafc 0%, #e2e8f0 52%, #eef2ff 100%);
+    }
+
+    html.dark {
+      /* Dark Mode Liquid Glass Tokens */
+      --bg-base: #090d16;
+      --text-primary: #ffffff;
+      --text-secondary: rgba(255, 255, 255, 0.68);
+      --text-muted: rgba(255, 255, 255, 0.45);
+      --glass-surface: linear-gradient(145deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.06) 100%);
+      --glass-pill: rgba(255, 255, 255, 0.12);
+      --glass-subcard: rgba(255, 255, 255, 0.09);
+      --glass-input: rgba(0, 0, 0, 0.28);
+      --glass-border: rgba(255, 255, 255, 0.26);
+      --glass-rim: linear-gradient(135deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.06) 45%, rgba(255, 255, 255, 0.24) 100%);
+      --glass-shadow: 0 22px 52px rgba(0, 0, 0, 0.38), inset 0 1px 1px rgba(255, 255, 255, 0.38);
+      --primary-btn-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.96) 0%, rgba(226, 232, 240, 0.9) 100%);
+      --primary-btn-text: #0f172a;
+      --primary-btn-shadow: 0 12px 28px rgba(255, 255, 255, 0.2);
+      --mesh-bg:
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.34) 0%, transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.32) 0%, transparent 48%),
+        radial-gradient(circle at 50% 85%, rgba(16, 185, 129, 0.26) 0%, transparent 52%),
+        linear-gradient(160deg, #070b14 0%, #0f172a 50%, #0b1120 100%);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    /* Prevent iOS Safari input auto-zoom by guaranteeing >= 16px font size on mobile inputs */
+    input[type="number"],
+    input[type="text"],
+    input[type="date"] {
+      font-size: 16px;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    /* Ambient Liquid Mesh Background */
+    .liquid-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background: var(--mesh-bg);
+      transition: background 0.45s ease;
+      transform: translateZ(0);
+    }
+
+    .liquid-orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(64px);
+      opacity: 0.42;
+      pointer-events: none;
+      z-index: -1;
+      will-change: transform;
+      animation: floatOrb 18s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 260px;
+      height: 260px;
+      background: #38bdf8;
+      top: -40px;
+      left: -50px;
+    }
+
+    .orb-2 {
+      width: 300px;
+      height: 300px;
+      background: #818cf8;
+      bottom: 6%;
+      right: -70px;
+      animation-delay: -6s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(24px, 32px, 0) scale(1.08); }
+    }
+
+    /* Liquid Glass Containers */
+    .liquid-glass {
+      background: var(--glass-surface);
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .liquid-glass::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: var(--glass-rim);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .liquid-pill {
+      background: var(--glass-pill);
+      backdrop-filter: blur(20px) saturate(175%);
+      -webkit-backdrop-filter: blur(20px) saturate(175%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    .liquid-subcard {
+      background: var(--glass-subcard);
+      border: 1px solid var(--glass-border);
+    }
+
+    .liquid-input-box {
+      background: var(--glass-input);
+      border: 1px solid var(--glass-border);
+    }
+
+    /* Tactile Buttons (44px+ Touch Targets) */
+    .glass-btn {
+      min-height: 44px;
+      transition: transform 0.2s var(--spring-ease), opacity 0.2s ease, background-color 0.2s ease;
+      will-change: transform;
+      cursor: pointer;
+    }
+
+    .glass-btn:active {
+      transform: scale(0.96);
+    }
+
+    .glass-btn-primary {
+      background: var(--primary-btn-bg);
+      color: var(--primary-btn-text);
+      box-shadow: var(--primary-btn-shadow);
+    }
+
+    /* Shift Toggle Cards */
+    .shift-card {
+      background: var(--glass-subcard);
+      border: 1.5px solid var(--glass-border);
+      transition: all 0.28s var(--spring-ease);
+    }
+
+    .shift-card.active {
+      border-color: #38bdf8;
+      box-shadow: 0 12px 30px rgba(56, 189, 248, 0.22);
+      transform: translateY(-2px);
+    }
+
+    html.dark .shift-card.active {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.1) 100%);
+      border-color: rgba(255, 255, 255, 0.8);
+    }
+
+    html:not(.dark) .shift-card.active {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.96) 0%, rgba(224, 242, 254, 0.85) 100%);
+      border-color: #0284c7;
+    }
+
+    /* Step Page Transitions */
+    .step-page {
+      display: none;
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    .step-page.active {
+      display: flex;
+      animation: pageEnterForward 0.35s var(--spring-ease) forwards;
+    }
+
+    .step-page.active-back {
+      display: flex;
+      animation: pageEnterBack 0.35s var(--spring-ease) forwards;
+    }
+
+    @keyframes pageEnterForward {
+      from { opacity: 0; transform: translate3d(22px, 0, 0) scale(0.985); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+
+    @keyframes pageEnterBack {
+      from { opacity: 0; transform: translate3d(-22px, 0, 0) scale(0.985); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+
+    /* Momentum Scrolling & Clean Scrollbars */
+    .scroll-smooth-touch {
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+
+    /* ==========================================================================
+       THERMAL PRINTER & RECEIPT PAPER UI
+       ========================================================================== */
+    .printer-slot-bezel {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.9) 0%, rgba(30, 41, 59, 0.95) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+    }
+
+    .printer-mouth {
+      height: 10px;
+      background: #020617;
+      border-radius: 9999px;
+      box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.95), 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .receipt-viewport {
+      overflow: hidden;
+      padding-top: 2px;
+      padding-bottom: 16px;
+      margin-top: -6px;
+    }
+
+    .receipt-paper {
+      background-color: #fbfbf8;
+      background-image:
+        radial-gradient(rgba(0, 0, 0, 0.025) 1px, transparent 0),
+        linear-gradient(180deg, rgba(0, 0, 0, 0.06) 0%, rgba(255, 255, 255, 0) 24px, rgba(255, 255, 255, 0) 100%);
+      background-size: 14px 14px, 100% 100%;
+      color: #18181b;
+      font-family: 'JetBrains Mono', monospace;
+      position: relative;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.26);
+      transform-origin: top center;
+      will-change: transform, opacity;
+    }
+
+    .receipt-zigzag-top {
+      height: 8px;
+      width: 100%;
+      background:
+        linear-gradient(-45deg, #fbfbf8 4px, transparent 0),
+        linear-gradient(45deg, #fbfbf8 4px, transparent 0);
+      background-position: left bottom;
+      background-repeat: repeat-x;
+      background-size: 8px 8px;
+    }
+
+    .receipt-zigzag-bottom {
+      height: 10px;
+      width: 100%;
+      background:
+        linear-gradient(-45deg, transparent 5px, #fbfbf8 0),
+        linear-gradient(45deg, transparent 5px, #fbfbf8 0);
+      background-position: left top;
+      background-repeat: repeat-x;
+      background-size: 10px 10px;
+      filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.18));
+    }
+
+    @keyframes printFeed {
+      0% { transform: translate3d(0, -100%, 0); opacity: 0.35; }
+      20% { transform: translate3d(0, -76%, 0); opacity: 1; }
+      40% { transform: translate3d(0, -52%, 0); }
+      62% { transform: translate3d(0, -28%, 0); }
+      82% { transform: translate3d(0, -8%, 0); }
+      92% { transform: translate3d(0, 1.5%, 0); }
+      100% { transform: translate3d(0, 0, 0); opacity: 1; }
+    }
+
+    .animate-print {
+      animation: printFeed 1.4s cubic-bezier(0.25, 0.85, 0.35, 1) forwards;
+    }
+
+    @keyframes ledBlink {
+      0%, 100% { opacity: 1; box-shadow: 0 0 10px #34d399; }
+      50% { opacity: 0.3; box-shadow: 0 0 2px #34d399; }
+    }
+    .led-printing {
+      animation: ledBlink 0.35s ease-in-out infinite;
+    }
+
+    /* Safe Area Spacing */
+    .safe-top {
+      padding-top: max(0.85rem, env(safe-area-inset-top));
+    }
+    .safe-bottom {
+      padding-bottom: max(1rem, env(safe-area-inset-bottom));
+    }
+
+    /* Variance Advisor Modal Sheet Animations */
+    .advisor-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s var(--spring-ease);
+    }
+    .advisor-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .advisor-sheet {
+      transform: translate3d(0, 100%, 0) scale(0.97);
+      transition: transform 0.38s var(--spring-ease);
+      will-change: transform;
+    }
+    .advisor-backdrop.open .advisor-sheet {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    @media (min-width: 640px) {
+      .advisor-sheet {
+        transform: translate3d(0, 24px, 0) scale(0.95);
+      }
+      .advisor-backdrop.open .advisor-sheet {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-400/30">
+
+  <!-- Ambient Liquid Mesh Background -->
+  <div class="liquid-bg"></div>
+  <div class="liquid-orb orb-1"></div>
+  <div class="liquid-orb orb-2"></div>
+
+  <!-- Toast Notification Pill -->
+  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-4">
+    <div class="liquid-pill px-4 py-2.5 rounded-full flex items-center gap-2 text-xs font-semibold tracking-wide shadow-xl">
+      <span id="toast-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <span id="toast-msg">Saved to device</span>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div class="max-w-md mx-auto min-h-[100dvh] flex flex-col justify-between px-4 safe-top safe-bottom">
+
+    <!-- Top Header: App Identity + Auto/Light/Dark Switcher + Step Progress -->
+    <header class="pt-1 pb-2.5">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <!-- Brand & Step Subtitle -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-2xl liquid-pill flex items-center justify-center text-sky-500 dark:text-sky-300 shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <div class="truncate">
+            <h1 class="text-sm font-bold tracking-tight leading-none truncate">Sales Tally</h1>
+            <p id="header-subtitle" class="text-[11px] font-medium opacity-65 mt-1 truncate">Step 1 of 5 • Shift Setup</p>
+          </div>
+        </div>
+
+        <!-- iOS 27 Liquid Glass Segmented Theme Toggle (Auto / Light / Dark) -->
+        <div class="liquid-pill p-1 rounded-full flex items-center gap-0.5 shrink-0" role="group" aria-label="Theme Mode">
+          <button type="button" id="theme-btn-auto" onclick="setThemeMode('auto')"
+                  class="px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wide transition-all">
+            Auto
+          </button>
+          <button type="button" id="theme-btn-light" onclick="setThemeMode('light')" aria-label="Light Mode"
+                  class="p-1.5 rounded-full transition-all">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+          </button>
+          <button type="button" id="theme-btn-dark" onclick="setThemeMode('dark')" aria-label="Dark Mode"
+                  class="p-1.5 rounded-full transition-all">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Segmented Liquid Progress Bar -->
+      <div class="grid grid-cols-5 gap-1.5">
+        <div id="prog-1" class="h-1.5 rounded-full bg-slate-900 dark:bg-white transition-all duration-300"></div>
+        <div id="prog-2" class="h-1.5 rounded-full bg-slate-900/15 dark:bg-white/20 transition-all duration-300"></div>
+        <div id="prog-3" class="h-1.5 rounded-full bg-slate-900/15 dark:bg-white/20 transition-all duration-300"></div>
+        <div id="prog-4" class="h-1.5 rounded-full bg-slate-900/15 dark:bg-white/20 transition-all duration-300"></div>
+        <div id="prog-5" class="h-1.5 rounded-full bg-slate-900/15 dark:bg-white/20 transition-all duration-300"></div>
+      </div>
+    </header>
+
+    <!-- ========================================================================
+         WIZARD CONTENT CONTAINER (PAGE PER PAGE)
+         ======================================================================== -->
+    <main class="flex-1 flex flex-col justify-center my-1">
+
+      <!-- ====================================================================
+           PAGE 1: AUTOMATIC DATE & AM/PM SHIFT SELECTION
+           ==================================================================== -->
+      <section id="step-1" class="step-page active flex-col gap-4">
+        <div class="liquid-glass rounded-[30px] p-5 sm:p-6 flex flex-col gap-5">
+          <div>
+            <span class="inline-block px-2.5 py-1 rounded-full bg-sky-500/15 text-[11px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-300 mb-2">
+              Shift Details
+            </span>
+            <h2 class="text-2xl font-extrabold tracking-tight">Select Sales Shift</h2>
+            <p class="text-xs opacity-65 mt-1">Date is set automatically. Tap the date card if you need to adjust it.</p>
+          </div>
+
+          <!-- Automatic Date Card -->
+          <div class="relative">
+            <label for="date-picker" class="block text-[11px] font-bold uppercase tracking-wider opacity-60 mb-2">
+              Sales Date
+            </label>
+            <div onclick="openDatePicker()"
+                 class="glass-btn liquid-subcard rounded-2xl px-4 py-3.5 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-500/25 flex items-center justify-center text-sky-600 dark:text-sky-300">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                </div>
+                <div>
+                  <div id="formatted-date-display" class="text-base font-bold tracking-tight">November 27, 2026</div>
+                  <div id="day-name-display" class="text-[11px] opacity-60 font-medium">Friday • Auto-detected</div>
+                </div>
+              </div>
+              <span class="text-[11px] font-bold text-sky-600 dark:text-sky-300 bg-sky-500/15 px-3 py-1.5 rounded-full">Edit</span>
+            </div>
+            <input type="date" id="date-picker" class="sr-only" />
+          </div>
+
+          <!-- AM / PM Shift Toggle Cards -->
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider opacity-60 mb-2">
+              Choose Shift
+            </label>
+            <div class="grid grid-cols-2 gap-3">
+              <!-- AM SALES -->
+              <button type="button" id="btn-shift-am" onclick="selectShift('AM')"
+                      class="shift-card glass-btn rounded-2xl p-4 text-left flex flex-col justify-between h-32">
+                <div class="flex items-center justify-between w-full">
+                  <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-300">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                  </div>
+                  <span id="check-am" class="w-5 h-5 rounded-full border border-current/35 flex items-center justify-center text-[11px]">✓</span>
+                </div>
+                <div>
+                  <div class="text-lg font-extrabold tracking-tight">AM SALES</div>
+                  <div class="text-[11px] opacity-65">Morning Shift</div>
+                </div>
+              </button>
+
+              <!-- PM SALES -->
+              <button type="button" id="btn-shift-pm" onclick="selectShift('PM')"
+                      class="shift-card glass-btn rounded-2xl p-4 text-left flex flex-col justify-between h-32">
+                <div class="flex items-center justify-between w-full">
+                  <div class="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-indigo-600 dark:text-indigo-300">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                    </svg>
+                  </div>
+                  <span id="check-pm" class="w-5 h-5 rounded-full border border-current/35 flex items-center justify-center text-[11px]">✓</span>
+                </div>
+                <div>
+                  <div class="text-lg font-extrabold tracking-tight">PM SALES</div>
+                  <div class="text-[11px] opacity-65">Afternoon / Closing</div>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           PAGE 2: TOTAL SALES INPUT
+           ==================================================================== -->
+      <section id="step-2" class="step-page flex-col gap-4">
+        <div class="liquid-glass rounded-[30px] p-5 sm:p-6 flex flex-col gap-5">
+          <div>
+            <span id="step2-shift-pill" class="inline-block px-2.5 py-1 rounded-full bg-emerald-500/15 text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 mb-2">
+              AM SALES
+            </span>
+            <h2 class="text-2xl font-extrabold tracking-tight">Enter Total Sales</h2>
+            <p class="text-xs opacity-65 mt-1">Input the gross total sales recorded for this shift.</p>
+          </div>
+
+          <!-- Large Currency Input Box -->
+          <div class="liquid-input-box rounded-2xl p-4 focus-within:ring-2 focus-within:ring-sky-400 transition-all">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] font-bold uppercase tracking-wider opacity-60">Total Sales Amount</span>
+              <button type="button" onclick="clearTotalSales()"
+                      class="text-xs font-bold opacity-75 hover:opacity-100 px-3 py-1 rounded-full liquid-subcard">
+                Clear
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <span class="text-3xl font-bold opacity-65">₱</span>
+              <input
+                type="number"
+                inputmode="decimal"
+                step="0.01"
+                min="0"
+                id="total-sales-input"
+                placeholder="0.00"
+                style="font-size: 32px;"
+                class="w-full bg-transparent font-extrabold tracking-tight placeholder-current/25 focus:outline-none"
+              />
+            </div>
+
+            <!-- Live Formatted Readout -->
+            <div class="mt-3 pt-2.5 border-t border-current/10 flex items-center justify-between text-xs">
+              <span class="opacity-60">Formatted Preview:</span>
+              <span id="total-sales-preview" class="font-mono font-bold text-emerald-600 dark:text-emerald-300">₱0.00</span>
+            </div>
+          </div>
+
+          <!-- Helpful Note -->
+          <div class="liquid-subcard rounded-2xl px-4 py-3 flex items-center gap-3 text-xs opacity-80">
+            <svg class="w-4 h-4 text-sky-500 dark:text-sky-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>Enter your POS / logbook total sales before deducting any cash outs.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           PAGE 3: CASH DENOMINATIONS COUNTER
+           ==================================================================== -->
+      <section id="step-3" class="step-page flex-col gap-3">
+        <div class="liquid-glass rounded-[30px] p-4 sm:p-5 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-xl font-extrabold tracking-tight">Cash Denominations</h2>
+              <p class="text-xs opacity-65">Count bills & coins on hand</p>
+            </div>
+            <button type="button" onclick="resetDenominations()"
+                    class="glass-btn liquid-subcard text-xs font-bold px-3.5 py-2 rounded-full">
+              Reset
+            </button>
+          </div>
+
+          <!-- Scrollable List of Denominations -->
+          <div id="denominations-list" class="scroll-smooth-touch flex flex-col gap-2 max-h-[48dvh] overflow-y-auto pr-0.5">
+            <!-- Dynamically populated for 1000, 500, 200, 100, 50, 20, 10, 5, 1 -->
+          </div>
+
+          <!-- Running Cash on Hand Summary Bar -->
+          <div class="liquid-subcard rounded-2xl px-4 py-3 flex items-center justify-between mt-0.5">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider opacity-70">Cash on Hand Total</div>
+              <div id="denom-total-pieces" class="text-[11px] opacity-60">0 pcs counted</div>
+            </div>
+            <div id="denom-running-total" class="text-xl font-extrabold font-mono text-emerald-600 dark:text-emerald-300 tracking-tight">
+              ₱0.00
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           PAGE 4: CASH OUTS (EXPENSES / ADVANCES)
+           ==================================================================== -->
+      <section id="step-4" class="step-page flex-col gap-4">
+        <div class="liquid-glass rounded-[30px] p-4 sm:p-5 flex flex-col gap-3.5">
+          <div>
+            <h2 class="text-xl font-extrabold tracking-tight">Cash Outs</h2>
+            <p class="text-xs opacity-65 mt-0.5">Add payouts or expenses (optional). Tap Compute when ready.</p>
+          </div>
+
+          <!-- Add Cash Out Form -->
+          <div class="liquid-input-box rounded-2xl p-3 flex flex-col gap-2.5">
+            <div class="grid grid-cols-12 gap-2">
+              <div class="col-span-7">
+                <label class="block text-[10px] font-bold uppercase tracking-wider opacity-60 mb-1">Name / Item</label>
+                <input
+                  type="text"
+                  id="cashout-name"
+                  placeholder="e.g. LAARNIE"
+                  autocomplete="off"
+                  class="w-full h-11 rounded-xl liquid-subcard px-3 font-semibold placeholder-current/35 focus:outline-none focus:ring-2 focus:ring-sky-400 uppercase"
+                />
+              </div>
+              <div class="col-span-5">
+                <label class="block text-[10px] font-bold uppercase tracking-wider opacity-60 mb-1">Amount (₱)</label>
+                <input
+                  type="number"
+                  inputmode="decimal"
+                  step="0.01"
+                  min="0"
+                  id="cashout-amount"
+                  placeholder="0.00"
+                  class="w-full h-11 rounded-xl liquid-subcard px-3 font-bold font-mono placeholder-current/35 focus:outline-none focus:ring-2 focus:ring-sky-400"
+                />
+              </div>
+            </div>
+
+            <button type="button" onclick="addCashOut()"
+                    class="glass-btn liquid-subcard w-full py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              Add Cash Out
+            </button>
+          </div>
+
+          <!-- Added Cash Outs List -->
+          <div id="cashout-list" class="scroll-smooth-touch flex flex-col gap-2 max-h-[28dvh] overflow-y-auto pr-0.5">
+            <!-- Rendered by JS -->
+          </div>
+
+          <!-- Total Cash Out Bar -->
+          <div class="liquid-subcard rounded-2xl px-4 py-3 flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider opacity-75">Total Cash Out</span>
+            <span id="cashout-running-total" class="text-lg font-extrabold font-mono text-amber-600 dark:text-amber-300">₱0.00</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           PAGE 5: THERMAL RECEIPT PAPER UI & SAVE AS PHOTO
+           ==================================================================== -->
+      <section id="step-5" class="step-page flex-col gap-3">
+        <!-- Thermal Printer Slot Header -->
+        <div class="printer-slot-bezel rounded-2xl px-4 py-3 text-white">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-2">
+              <span id="printer-led" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              <span id="printer-status-text" class="text-[11px] font-bold uppercase tracking-widest text-white/85">Thermal Receipt Ready</span>
+            </div>
+            <button type="button" onclick="triggerPrintAnimation()" class="text-xs font-bold text-sky-300 hover:text-sky-200 flex items-center gap-1 py-1 px-2">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              Reprint
+            </button>
+          </div>
+          <div class="printer-mouth w-full"></div>
+        </div>
+
+        <!-- Receipt Feed Viewport -->
+        <div class="receipt-viewport scroll-smooth-touch max-h-[54dvh] overflow-y-auto px-2">
+          <div id="receipt-capture-area" class="mx-auto max-w-[340px]">
+            <div class="receipt-zigzag-top"></div>
+
+            <div class="receipt-paper px-5 py-5 text-[12px] leading-relaxed">
+              <!-- Store Receipt Header -->
+              <div class="text-center border-b border-dashed border-zinc-400 pb-3 mb-3">
+                <div class="text-[10px] font-bold tracking-[0.2em] text-zinc-500 uppercase">Store Reconciliation</div>
+                <div id="rcpt-header-title" class="text-sm font-extrabold text-zinc-900 mt-1 tracking-tight">
+                  NOVEMBER 27, 2026 - AM SALES
+                </div>
+              </div>
+
+              <!-- List of Cash Outs -->
+              <div class="mb-3">
+                <div class="font-bold text-zinc-800 tracking-wide mb-1">LIST OF CASH OUTS</div>
+                <div id="rcpt-cashouts" class="space-y-0.5 text-zinc-700"></div>
+              </div>
+
+              <div class="border-t border-dashed border-zinc-400 my-3"></div>
+
+              <!-- Core Sales & Cash Reconciliation Computations -->
+              <div class="space-y-1.5 font-semibold text-zinc-900">
+                <div class="flex justify-between">
+                  <span>TOTAL SALES</span>
+                  <span>= <span id="rcpt-total-sales">₱0.00</span></span>
+                </div>
+                <div class="flex justify-between">
+                  <span>TOTAL CASH OUT</span>
+                  <span>= <span id="rcpt-total-cashout">₱0.00</span></span>
+                </div>
+                <div class="flex justify-between">
+                  <span>CASH ON HAND</span>
+                  <span>= <span id="rcpt-cash-on-hand">₱0.00</span></span>
+                </div>
+                <div class="pt-1 mt-1 border-t border-zinc-300 flex justify-between items-baseline font-extrabold">
+                  <span>OVER/SHORT</span>
+                  <span id="rcpt-over-short" class="text-right">= ₱0.00 (EXACT)</span>
+                </div>
+              </div>
+
+              <div class="border-t border-dashed border-zinc-400 my-3"></div>
+
+              <!-- Denominations Breakdown -->
+              <div>
+                <div class="font-bold text-zinc-800 tracking-wide mb-1.5">DENOMINATIONS</div>
+                <div id="rcpt-denominations" class="space-y-1 text-zinc-800 text-[11.5px]"></div>
+              </div>
+
+              <!-- Footer Stamp -->
+              <div class="border-t border-dashed border-zinc-400 mt-4 pt-3 text-center text-[10px] text-zinc-500">
+                <div>*** END OF SHIFT REPORT ***</div>
+                <div id="rcpt-timestamp" class="mt-0.5">Generated automatically</div>
+              </div>
+            </div>
+
+            <div class="receipt-zigzag-bottom"></div>
+          </div>
+        </div>
+
+        <!-- Save as Photo Button -->
+        <button type="button" id="btn-save-photo" onclick="saveReceiptAsPhoto()"
+                class="glass-btn glass-btn-primary w-full py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>Save Receipt as Photo</span>
+        </button>
+      </section>
+
+    </main>
+
+    <!-- ========================================================================
+         BOTTOM NAVIGATION BAR (BACK / NEXT / NEW ENTRY)
+         ======================================================================== -->
+    <footer class="pt-2.5">
+      <div class="flex items-center gap-3">
+        <button type="button" id="btn-back" onclick="prevStep()"
+                class="glass-btn hidden flex-1 py-3.5 rounded-2xl liquid-pill font-bold text-sm items-center justify-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          <span>Back</span>
+        </button>
+
+        <button type="button" id="btn-next" onclick="nextStep()"
+                class="glass-btn glass-btn-primary flex-[2] py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-1.5">
+          <span id="btn-next-label">Continue</span>
+          <svg id="btn-next-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- ==========================================================================
+       PRE-PRINT VARIANCE CHECK & CASH ADJUSTMENT ADVISOR MODAL
+       ========================================================================== -->
+  <div id="variance-modal" class="advisor-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 sm:p-4 bg-black/55 backdrop-blur-md">
+    <div class="advisor-sheet liquid-glass w-full max-w-md rounded-[30px] p-5 sm:p-6 flex flex-col gap-4 shadow-2xl">
+      <!-- Header Badge & Close -->
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div id="advisor-icon-wrap" class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0">
+            <!-- Icon populated dynamically -->
+          </div>
+          <div>
+            <span id="advisor-badge" class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider mb-1">
+              CASH CHECK
+            </span>
+            <h3 id="advisor-title" class="text-lg font-extrabold tracking-tight leading-snug">
+              Cash Discrepancy Detected
+            </h3>
+          </div>
+        </div>
+        <button type="button" onclick="closeVarianceModal()" aria-label="Close warning"
+                class="w-9 h-9 rounded-full liquid-subcard flex items-center justify-center text-sm font-bold opacity-75 hover:opacity-100">
+          ✕
+        </button>
+      </div>
+
+      <!-- Summary Comparison Strip -->
+      <div class="liquid-subcard rounded-2xl p-3.5 grid grid-cols-3 gap-2 text-center">
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-wider opacity-60">Expected</div>
+          <div id="advisor-expected" class="font-mono font-bold text-xs sm:text-sm mt-0.5">₱0.00</div>
+        </div>
+        <div class="border-x border-current/10">
+          <div class="text-[10px] font-bold uppercase tracking-wider opacity-60">Counted</div>
+          <div id="advisor-counted" class="font-mono font-bold text-xs sm:text-sm mt-0.5">₱0.00</div>
+        </div>
+        <div>
+          <div id="advisor-diff-label" class="text-[10px] font-bold uppercase tracking-wider opacity-60">Variance</div>
+          <div id="advisor-diff" class="font-mono font-extrabold text-xs sm:text-sm mt-0.5">₱0.00</div>
+        </div>
+      </div>
+
+      <!-- Smart Adjustment Suggestion Box -->
+      <div class="liquid-input-box rounded-2xl p-4 flex flex-col gap-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-300">
+            Smart Suggestion
+          </span>
+          <span id="advisor-target-tag" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full liquid-subcard">
+            Target: ₱0.00
+          </span>
+        </div>
+
+        <p id="advisor-explanation" class="text-xs leading-relaxed opacity-85">
+          Suggestion details will appear here.
+        </p>
+
+        <!-- Suggested Bills/Coins Breakdown Pills -->
+        <div id="advisor-chips" class="flex flex-wrap gap-1.5 pt-1">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-col gap-2 pt-1">
+        <button type="button" id="btn-apply-suggestion" onclick="applyVarianceSuggestion()"
+                class="glass-btn glass-btn-primary w-full py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2">
+          <span id="btn-apply-label">Apply Adjustment & Print</span>
+        </button>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="recountFromWarning()"
+                  class="glass-btn liquid-subcard py-3 rounded-2xl text-xs font-bold">
+            Recount Cash
+          </button>
+          <button type="button" onclick="proceedToPrintAnyway()"
+                  class="glass-btn liquid-subcard py-3 rounded-2xl text-xs font-bold opacity-80 hover:opacity-100">
+            Print Anyway
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       APPLICATION LOGIC (THEME, WIZARD, VARIANCE ADVISOR, RECEIPT & PNG EXPORT)
+       ========================================================================== -->
+  <script>
+    const DENOMINATIONS = [1000, 500, 200, 100, 50, 20, 10, 5, 1];
+    const MAX_ACCEPTABLE_OVER = 30; // ₱1 to ₱30 over is acceptable and prints directly
+
+    const STEP_INFO = {
+      1: { subtitle: "Step 1 of 5 • Shift Setup", nextLabel: "Continue" },
+      2: { subtitle: "Step 2 of 5 • Gross Sales", nextLabel: "Next: Count Cash" },
+      3: { subtitle: "Step 3 of 5 • Cash Count", nextLabel: "Next: Cash Outs" },
+      4: { subtitle: "Step 4 of 5 • Cash Outs", nextLabel: "Compute & Print" },
+      5: { subtitle: "Step 5 of 5 • Final Receipt", nextLabel: "New Entry" }
+    };
+
+    const state = {
+      themeMode: "auto", // 'auto' | 'light' | 'dark'
+      currentStep: 1,
+      dateISO: "",
+      formattedDate: "",
+      shift: "AM",
+      totalSales: 0,
+      counts: { 1000: 0, 500: 0, 200: 0, 100: 0, 50: 0, 20: 0, 10: 0, 5: 0, 1: 0 },
+      cashOuts: [],
+      pendingAdjustment: null // { type: 'add' | 'remove', deltaMap: { denom: qty } }
+    };
+
+    /* --------------------------------------------------------------------------
+       1. AUTO LIGHT & DARK THEME ENGINE
+       -------------------------------------------------------------------------- */
+    function initTheme() {
+      const saved = localStorage.getItem("sales_tally_theme") || "auto";
+      setThemeMode(saved, false);
+
+      const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+      mediaQuery.addEventListener("change", () => {
+        if (state.themeMode === "auto") {
+          applyResolvedTheme("auto");
+        }
+      });
+    }
+
+    function setThemeMode(mode, persist = true) {
+      state.themeMode = mode;
+      if (persist) {
+        try { localStorage.setItem("sales_tally_theme", mode); } catch (e) {}
+      }
+      applyResolvedTheme(mode);
+      updateThemeButtons(mode);
+    }
+
+    function applyResolvedTheme(mode) {
+      const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const isDark = mode === "dark" || (mode === "auto" && systemDark);
+
+      document.documentElement.classList.toggle("dark", isDark);
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) {
+        metaTheme.setAttribute("content", isDark ? "#090d16" : "#eef2f9");
+      }
+      updateProgressBars(state.currentStep);
+    }
+
+    function updateThemeButtons(activeMode) {
+      ["auto", "light", "dark"].forEach((mode) => {
+        const btn = document.getElementById(`theme-btn-${mode}`);
+        if (!btn) return;
+        if (mode === activeMode) {
+          btn.className = mode === "auto"
+            ? "px-2.5 py-1 rounded-full text-[10px] font-extrabold tracking-wide bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-sm transition-all"
+            : "p-1.5 rounded-full bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-sm transition-all";
+        } else {
+          btn.className = mode === "auto"
+            ? "px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wide opacity-65 hover:opacity-100 transition-all"
+            : "p-1.5 rounded-full opacity-65 hover:opacity-100 transition-all";
+        }
+      });
+    }
+
+    /* --------------------------------------------------------------------------
+       FORMATTING & TOAST HELPERS
+       -------------------------------------------------------------------------- */
+    function formatPHP(value, includeSymbol = true) {
+      const num = Number(value) || 0;
+      const formatted = num.toLocaleString("en-PH", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+      return includeSymbol ? `₱${formatted}` : formatted;
+    }
+
+    let toastTimer = null;
+    function showToast(message, isError = false) {
+      const toast = document.getElementById("toast");
+      const toastMsg = document.getElementById("toast-msg");
+      const toastDot = document.getElementById("toast-dot");
+
+      toastMsg.textContent = message;
+      toastDot.className = `w-2 h-2 rounded-full ${isError ? "bg-rose-500" : "bg-emerald-400"}`;
+
+      toast.classList.remove("opacity-0", "-translate-y-4");
+      toast.classList.add("opacity-100", "translate-y-0");
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("opacity-100", "translate-y-0");
+        toast.classList.add("opacity-0", "-translate-y-4");
+      }, 2400);
+    }
+
+    /* --------------------------------------------------------------------------
+       2. DATE & SHIFT SETUP (PAGE 1)
+       -------------------------------------------------------------------------- */
+    function initDateAndShift() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, "0");
+      const day = String(now.getDate()).padStart(2, "0");
+      const isoDate = `${year}-${month}-${day}`;
+
+      const datePicker = document.getElementById("date-picker");
+      datePicker.value = isoDate;
+      updateDateDisplay(isoDate, true);
+
+      const defaultShift = now.getHours() < 12 ? "AM" : "PM";
+      selectShift(defaultShift);
+
+      datePicker.addEventListener("change", (e) => {
+        if (e.target.value) {
+          updateDateDisplay(e.target.value, false);
+        }
+      });
+    }
+
+    function openDatePicker() {
+      const picker = document.getElementById("date-picker");
+      if (picker.showPicker) {
+        picker.showPicker();
+      } else {
+        picker.focus();
+        picker.click();
+      }
+    }
+
+    function updateDateDisplay(isoStr, isAuto) {
+      state.dateISO = isoStr;
+      const [y, m, d] = isoStr.split("-").map(Number);
+      const dateObj = new Date(y, m - 1, d);
+
+      const formatted = dateObj.toLocaleDateString("en-US", {
+        month: "long",
+        day: "numeric",
+        year: "numeric"
+      });
+      const weekday = dateObj.toLocaleDateString("en-US", { weekday: "long" });
+
+      state.formattedDate = formatted;
+      document.getElementById("formatted-date-display").textContent = formatted;
+      document.getElementById("day-name-display").textContent = `${weekday} • ${isAuto ? "Auto-detected" : "Custom date"}`;
+    }
+
+    function selectShift(shift) {
+      state.shift = shift;
+      const btnAM = document.getElementById("btn-shift-am");
+      const btnPM = document.getElementById("btn-shift-pm");
+      const checkAM = document.getElementById("check-am");
+      const checkPM = document.getElementById("check-pm");
+
+      if (shift === "AM") {
+        btnAM.classList.add("active");
+        btnPM.classList.remove("active");
+        checkAM.className = "w-5 h-5 rounded-full bg-sky-500 text-white font-bold flex items-center justify-center text-[11px]";
+        checkPM.className = "w-5 h-5 rounded-full border border-current/30 text-transparent flex items-center justify-center text-[11px]";
+      } else {
+        btnPM.classList.add("active");
+        btnAM.classList.remove("active");
+        checkPM.className = "w-5 h-5 rounded-full bg-sky-500 text-white font-bold flex items-center justify-center text-[11px]";
+        checkAM.className = "w-5 h-5 rounded-full border border-current/30 text-transparent flex items-center justify-center text-[11px]";
+      }
+
+      document.getElementById("step2-shift-pill").textContent = `${shift} SALES • ${state.formattedDate}`;
+    }
+
+    /* --------------------------------------------------------------------------
+       3. TOTAL SALES INPUT (PAGE 2)
+       -------------------------------------------------------------------------- */
+    function initTotalSalesInput() {
+      const input = document.getElementById("total-sales-input");
+      const preview = document.getElementById("total-sales-preview");
+
+      input.addEventListener("input", () => {
+        const val = parseFloat(input.value);
+        state.totalSales = isNaN(val) || val < 0 ? 0 : val;
+        preview.textContent = formatPHP(state.totalSales);
+      });
+
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          nextStep();
+        }
+      });
+    }
+
+    function clearTotalSales() {
+      const input = document.getElementById("total-sales-input");
+      input.value = "";
+      state.totalSales = 0;
+      document.getElementById("total-sales-preview").textContent = "₱0.00";
+      input.focus();
+    }
+
+    /* --------------------------------------------------------------------------
+       4. CASH DENOMINATIONS COUNTER (PAGE 3)
+       -------------------------------------------------------------------------- */
+    function renderDenominationsUI() {
+      const container = document.getElementById("denominations-list");
+      container.innerHTML = "";
+
+      DENOMINATIONS.forEach((denom) => {
+        const isCoin = denom <= 20;
+        const badgeColor = denom >= 500
+          ? "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30"
+          : denom >= 100
+          ? "bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30"
+          : isCoin
+          ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
+          : "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30";
+
+        const row = document.createElement("div");
+        row.className = "liquid-subcard rounded-2xl px-3 py-2 flex items-center justify-between gap-2";
+        row.innerHTML = `
+          <div class="flex items-center gap-2 min-w-[74px]">
+            <span class="px-2.5 py-1 rounded-xl border font-mono font-extrabold text-xs ${badgeColor}">
+              ₱${denom}
+            </span>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="adjustDenom(${denom}, -1)" aria-label="Decrease ₱${denom}"
+                    class="w-10 h-10 rounded-xl liquid-input-box flex items-center justify-center font-bold text-lg active:scale-95 transition-transform">
+              −
+            </button>
+            <input
+              type="number"
+              inputmode="numeric"
+              min="0"
+              id="denom-input-${denom}"
+              value=""
+              placeholder="0"
+              oninput="setDenomCount(${denom}, this.value)"
+              class="w-14 h-10 rounded-xl liquid-input-box text-center font-mono font-bold placeholder-current/35 focus:outline-none focus:ring-2 focus:ring-sky-400"
+            />
+            <button type="button" onclick="adjustDenom(${denom}, 1)" aria-label="Increase ₱${denom}"
+                    class="w-10 h-10 rounded-xl liquid-input-box flex items-center justify-center font-bold text-lg active:scale-95 transition-transform">
+              +
+            </button>
+          </div>
+
+          <div id="denom-sub-${denom}" class="min-w-[82px] text-right font-mono font-bold text-xs opacity-65">
+            ₱0.00
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function syncDenominationInputs() {
+      DENOMINATIONS.forEach((d) => {
+        const el = document.getElementById(`denom-input-${d}`);
+        if (el) {
+          el.value = state.counts[d] > 0 ? state.counts[d] : "";
+        }
+      });
+      updateDenominationTotals();
+    }
+
+    function adjustDenom(denom, delta) {
+      const nextVal = Math.max(0, (state.counts[denom] || 0) + delta);
+      state.counts[denom] = nextVal;
+      const inputEl = document.getElementById(`denom-input-${denom}`);
+      inputEl.value = nextVal === 0 ? "" : nextVal;
+      updateDenominationTotals();
+    }
+
+    function setDenomCount(denom, rawValue) {
+      const parsed = parseInt(rawValue, 10);
+      state.counts[denom] = isNaN(parsed) || parsed < 0 ? 0 : parsed;
+      updateDenominationTotals();
+    }
+
+    function resetDenominations() {
+      DENOMINATIONS.forEach((d) => {
+        state.counts[d] = 0;
+        const el = document.getElementById(`denom-input-${d}`);
+        if (el) el.value = "";
+      });
+      updateDenominationTotals();
+      showToast("Cash counts reset");
+    }
+
+    function getCashOnHandTotal() {
+      return DENOMINATIONS.reduce((sum, d) => sum + d * (state.counts[d] || 0), 0);
+    }
+
+    function updateDenominationTotals() {
+      let totalCash = 0;
+      let totalPieces = 0;
+
+      DENOMINATIONS.forEach((denom) => {
+        const count = state.counts[denom] || 0;
+        const sub = denom * count;
+        totalCash += sub;
+        totalPieces += count;
+
+        const subEl = document.getElementById(`denom-sub-${denom}`);
+        if (subEl) {
+          subEl.textContent = formatPHP(sub);
+          subEl.className = `min-w-[82px] text-right font-mono font-bold text-xs ${
+            sub > 0 ? "text-emerald-600 dark:text-emerald-300 opacity-100" : "opacity-55"
+          }`;
+        }
+      });
+
+      document.getElementById("denom-running-total").textContent = formatPHP(totalCash);
+      document.getElementById("denom-total-pieces").textContent = `${totalPieces} ${totalPieces === 1 ? "pc" : "pcs"} counted`;
+    }
+
+    /* --------------------------------------------------------------------------
+       5. CASH OUTS (PAGE 4)
+       -------------------------------------------------------------------------- */
+    function initCashOutInputs() {
+      const nameInput = document.getElementById("cashout-name");
+      const amountInput = document.getElementById("cashout-amount");
+
+      nameInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          amountInput.focus();
+        }
+      });
+
+      amountInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          addCashOut();
+        }
+      });
+
+      renderCashOutsList();
+    }
+
+    function addCashOut() {
+      const nameInput = document.getElementById("cashout-name");
+      const amountInput = document.getElementById("cashout-amount");
+
+      const rawName = nameInput.value.trim().toUpperCase();
+      const amount = parseFloat(amountInput.value);
+
+      if (!rawName) {
+        showToast("Enter a name or description", true);
+        nameInput.focus();
+        return;
+      }
+
+      if (isNaN(amount) || amount <= 0) {
+        showToast("Enter a valid amount", true);
+        amountInput.focus();
+        return;
+      }
+
+      state.cashOuts.push({
+        id: Date.now() + Math.random(),
+        name: rawName,
+        amount: amount
+      });
+
+      nameInput.value = "";
+      amountInput.value = "";
+      nameInput.focus();
+
+      renderCashOutsList();
+    }
+
+    function removeCashOut(id) {
+      state.cashOuts = state.cashOuts.filter((item) => item.id !== id);
+      renderCashOutsList();
+    }
+
+    function getTotalCashOut() {
+      return state.cashOuts.reduce((sum, item) => sum + item.amount, 0);
+    }
+
+    function renderCashOutsList() {
+      const listEl = document.getElementById("cashout-list");
+      const totalEl = document.getElementById("cashout-running-total");
+
+      const total = getTotalCashOut();
+      totalEl.textContent = formatPHP(total);
+
+      if (state.cashOuts.length === 0) {
+        listEl.innerHTML = `
+          <div class="rounded-2xl border border-dashed border-current/20 py-5 text-center text-xs opacity-55">
+            No cash outs added yet.
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = state.cashOuts
+        .map(
+          (item) => `
+          <div class="liquid-subcard rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <div class="font-bold text-xs tracking-wide truncate">${escapeHTML(item.name)}</div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <span class="font-mono font-bold text-xs text-amber-600 dark:text-amber-300">${formatPHP(item.amount)}</span>
+              <button type="button" onclick="removeCashOut(${item.id})" aria-label="Remove ${escapeHTML(item.name)}"
+                      class="w-7 h-7 rounded-full bg-rose-500/20 text-rose-600 dark:text-rose-300 flex items-center justify-center text-sm font-bold active:scale-90">
+                ×
+              </button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[m]);
+    }
+
+    /* --------------------------------------------------------------------------
+       6. PRE-PRINT VARIANCE CHECK & CASH ADJUSTMENT ADVISOR
+       -------------------------------------------------------------------------- */
+    function checkVarianceBeforePrint() {
+      const totalSales = state.totalSales;
+      const totalCashOut = getTotalCashOut();
+      const cashOnHand = getCashOnHandTotal();
+
+      // Expected Cash = Total Sales - Total Cash Out
+      // Over/Short = (Cash on Hand + Total Cash Out) - Total Sales = Cash on Hand - Expected Cash
+      const expectedCash = Number((totalSales - totalCashOut).toFixed(2));
+      const overShort = Number((cashOnHand - expectedCash).toFixed(2));
+
+      // Requirement Check:
+      // 1) Exact (₱0) OR acceptable over (₱1 to ₱30) -> proceed straight to printing!
+      if (overShort >= 0 && overShort <= MAX_ACCEPTABLE_OVER) {
+        executeGoToStep(5, false);
+        return;
+      }
+
+      // 2) Otherwise (SHORT < ₱0 OR excessive OVER > ₱30), show Warning & Adjustment Advisor
+      openVarianceModal(expectedCash, cashOnHand, overShort);
+    }
+
+    function openVarianceModal(expectedCash, cashOnHand, overShort) {
+      const modal = document.getElementById("variance-modal");
+      const iconWrap = document.getElementById("advisor-icon-wrap");
+      const badge = document.getElementById("advisor-badge");
+      const title = document.getElementById("advisor-title");
+      const diffLabel = document.getElementById("advisor-diff-label");
+      const diffEl = document.getElementById("advisor-diff");
+      const targetTag = document.getElementById("advisor-target-tag");
+      const explanation = document.getElementById("advisor-explanation");
+      const chipsContainer = document.getElementById("advisor-chips");
+      const applyBtn = document.getElementById("btn-apply-suggestion");
+      const applyLabel = document.getElementById("btn-apply-label");
+
+      document.getElementById("advisor-expected").textContent = formatPHP(expectedCash);
+      document.getElementById("advisor-counted").textContent = formatPHP(cashOnHand);
+
+      if (overShort < 0) {
+        // CASE A: SHORTAGE
+        const shortAmt = Math.abs(overShort);
+        const addPlan = computeAddDenominations(shortAmt);
+
+        state.pendingAdjustment = {
+          type: "add",
+          deltaMap: addPlan.deltaMap
+        };
+
+        iconWrap.className = "w-11 h-11 rounded-2xl bg-rose-500/20 text-rose-600 dark:text-rose-300 flex items-center justify-center shrink-0";
+        iconWrap.innerHTML = `
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        `;
+
+        badge.className = "inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider mb-1 bg-rose-500/20 text-rose-600 dark:text-rose-300";
+        badge.textContent = "SHORTAGE WARNING";
+        title.textContent = `Short by ${formatPHP(shortAmt)}`;
+
+        diffLabel.textContent = "Short";
+        diffEl.textContent = `-${formatPHP(shortAmt)}`;
+        diffEl.className = "font-mono font-extrabold text-xs sm:text-sm mt-0.5 text-rose-600 dark:text-rose-300";
+
+        const resultingOver = Number(((cashOnHand + addPlan.totalAdded) - expectedCash).toFixed(2));
+        targetTag.textContent = resultingOver === 0 ? "Target: Exact ₱0.00" : `Result: +${formatPHP(resultingOver)} Over`;
+
+        explanation.innerHTML = `Kulang ang cash on hand ng <strong>${formatPHP(shortAmt)}</strong>. Magdagdag ng <strong>+${formatPHP(addPlan.totalAdded)}</strong> gamit ang sumusunod na pera para maging balanse:`;
+
+        chipsContainer.innerHTML = Object.entries(addPlan.deltaMap)
+          .sort((a, b) => Number(b[0]) - Number(a[0]))
+          .map(([d, qty]) => `
+            <span class="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-mono font-bold text-xs">
+              + ₱${d} × ${qty}
+            </span>
+          `).join("");
+
+        applyBtn.classList.remove("hidden");
+        applyLabel.textContent = `Auto-Add +${formatPHP(addPlan.totalAdded)} & Print`;
+
+      } else {
+        // CASE B: EXCESSIVE OVER (> ₱30, e.g., ₱40+)
+        // Goal: Remove bills/coins actually in the drawer so remaining OVER stays between ₱1 and ₱30 (or ₱0 if exact match is cleanest)
+        const removePlan = computeOptimalOverRemoval(overShort, state.counts);
+
+        iconWrap.className = "w-11 h-11 rounded-2xl bg-amber-500/20 text-amber-600 dark:text-amber-300 flex items-center justify-center shrink-0";
+        iconWrap.innerHTML = `
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        `;
+
+        badge.className = "inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider mb-1 bg-amber-500/20 text-amber-700 dark:text-amber-300";
+        badge.textContent = "HIGH OVER WARNING (> ₱30)";
+        title.textContent = `Over by ${formatPHP(overShort)}`;
+
+        diffLabel.textContent = "Over";
+        diffEl.textContent = `+${formatPHP(overShort)}`;
+        diffEl.className = "font-mono font-extrabold text-xs sm:text-sm mt-0.5 text-amber-600 dark:text-amber-300";
+
+        if (removePlan && removePlan.totalRemoved > 0) {
+          state.pendingAdjustment = {
+            type: "remove",
+            deltaMap: removePlan.deltaMap
+          };
+
+          targetTag.textContent = `Leaves +${formatPHP(removePlan.remainingOver)} Over`;
+
+          explanation.innerHTML = `Masyadong malaki ang over (<strong>+${formatPHP(overShort)}</strong>). Magbawas ng <strong>-${formatPHP(removePlan.totalRemoved)}</strong> mula sa drawer para mag-iwan na lang ng katanggap-tanggap na over na <strong>+${formatPHP(removePlan.remainingOver)}</strong> (₱1–₱30 limit):`;
+
+          chipsContainer.innerHTML = Object.entries(removePlan.deltaMap)
+            .sort((a, b) => Number(b[0]) - Number(a[0]))
+            .map(([d, qty]) => `
+              <span class="px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-300 font-mono font-bold text-xs">
+                − ₱${d} × ${qty}
+              </span>
+            `).join("");
+
+          applyBtn.classList.remove("hidden");
+          applyLabel.textContent = `Remove −${formatPHP(removePlan.totalRemoved)} & Print`;
+        } else {
+          // Edge case: e.g. only a single ₱1000 bill in drawer so removing it would cause a shortage
+          state.pendingAdjustment = null;
+          targetTag.textContent = "Limit: ₱1 – ₱30 Over";
+          explanation.innerHTML = `May sobrang <strong>+${formatPHP(overShort)}</strong>, ngunit buo ang bills sa drawer kaya hindi mababawasan nang hindi magkukulang. Magpapalit muna ng barya o i-recount ang pera.`;
+          chipsContainer.innerHTML = `
+            <span class="px-3 py-1.5 rounded-xl liquid-subcard font-mono font-bold text-xs opacity-75">
+              Need smaller bills/coins to trim ₱${(overShort - 1).toFixed(2)}
+            </span>
+          `;
+          applyBtn.classList.add("hidden");
+        }
+      }
+
+      modal.classList.add("open");
+    }
+
+    function closeVarianceModal() {
+      document.getElementById("variance-modal").classList.remove("open");
+    }
+
+    // Greedy bill/coin breakdown to cover a shortage (rounds up to nearest ₱1 if cents exist)
+    function computeAddDenominations(shortAmount) {
+      const targetAdd = Math.ceil(shortAmount);
+      let rem = targetAdd;
+      const deltaMap = {};
+
+      for (const d of DENOMINATIONS) {
+        if (rem >= d) {
+          const qty = Math.floor(rem / d);
+          deltaMap[d] = qty;
+          rem -= qty * d;
+        }
+      }
+      return { deltaMap, totalAdded: targetAdd };
+    }
+
+    // Finds the best combination of bills/coins PRESENT in the drawer to remove
+    // so that remainingOver is strictly within [1, 30] (preferring ₱1–₱10 small buffer, or ₱0 if needed).
+    function computeOptimalOverRemoval(overAmount, availableCounts) {
+      // Enumerate all reachable removal sums up to floor(overAmount) using bounded drawer inventory
+      // dp[sum] = map of denominations used to achieve `sum`
+      const maxRemovable = Math.floor(overAmount);
+      if (maxRemovable <= 0) return null;
+
+      const dp = new Array(maxRemovable + 1).fill(null);
+      dp[0] = {};
+
+      for (const d of DENOMINATIONS) {
+        const available = availableCounts[d] || 0;
+        for (let c = 0; c < available; c++) {
+          for (let s = maxRemovable; s >= d; s--) {
+            if (dp[s - d] !== null && dp[s] === null) {
+              const nextMap = { ...dp[s - d] };
+              nextMap[d] = (nextMap[d] || 0) + 1;
+              dp[s] = nextMap;
+            }
+          }
+        }
+      }
+
+      // Priority 1: Remaining over between ₱1 and ₱30 (User preference: "mag iwan padin ng over na kahit piso or pinaka mataas na acceptable na over is 30 pesos")
+      // Search from smallest remaining over >= ₱1 up to ₱30
+      let bestSum = -1;
+      for (let s = maxRemovable; s >= 1; s--) {
+        if (dp[s] !== null) {
+          const remOver = Number((overAmount - s).toFixed(2));
+          if (remOver >= 1 && remOver <= MAX_ACCEPTABLE_OVER) {
+            bestSum = s;
+            break; // First hit from top leaves the smallest over >= ₱1 (e.g. ₱1, ₱5, ₱10)
+          }
+        }
+      }
+
+      // Priority 2: Exact ₱0 over if ₱1–₱30 isn't reachable with drawer bills
+      if (bestSum === -1) {
+        for (let s = maxRemovable; s >= 1; s--) {
+          if (dp[s] !== null) {
+            const remOver = Number((overAmount - s).toFixed(2));
+            if (remOver >= 0 && remOver <= MAX_ACCEPTABLE_OVER) {
+              bestSum = s;
+              break;
+            }
+          }
+        }
+      }
+
+      if (bestSum <= 0 || dp[bestSum] === null) return null;
+
+      return {
+        deltaMap: dp[bestSum],
+        totalRemoved: bestSum,
+        remainingOver: Number((overAmount - bestSum).toFixed(2))
+      };
+    }
+
+    function applyVarianceSuggestion() {
+      const adj = state.pendingAdjustment;
+      if (!adj) {
+        closeVarianceModal();
+        executeGoToStep(5, false);
+        return;
+      }
+
+      if (adj.type === "add") {
+        Object.entries(adj.deltaMap).forEach(([denom, qty]) => {
+          const d = Number(denom);
+          state.counts[d] = (state.counts[d] || 0) + qty;
+        });
+        showToast("Added suggested cash to count");
+      } else if (adj.type === "remove") {
+        Object.entries(adj.deltaMap).forEach(([denom, qty]) => {
+          const d = Number(denom);
+          state.counts[d] = Math.max(0, (state.counts[d] || 0) - qty);
+        });
+        showToast("Trimmed excess over from count");
+      }
+
+      syncDenominationInputs();
+      closeVarianceModal();
+      executeGoToStep(5, false);
+    }
+
+    function recountFromWarning() {
+      closeVarianceModal();
+      executeGoToStep(3, true);
+    }
+
+    function proceedToPrintAnyway() {
+      closeVarianceModal();
+      executeGoToStep(5, false);
+    }
+
+    /* --------------------------------------------------------------------------
+       7. RECEIPT GENERATION, THERMAL PRINT ANIMATION & HIGH-RES PNG EXPORT
+       -------------------------------------------------------------------------- */
+    function generateReceiptData() {
+      const totalSales = state.totalSales;
+      const totalCashOut = getTotalCashOut();
+      const cashOnHand = getCashOnHandTotal();
+      const expectedCash = totalSales - totalCashOut;
+      const overShort = Number((cashOnHand - expectedCash).toFixed(2));
+
+      document.getElementById("rcpt-header-title").textContent =
+        `${state.formattedDate.toUpperCase()} - ${state.shift} SALES`;
+
+      const cashOutsContainer = document.getElementById("rcpt-cashouts");
+      if (state.cashOuts.length === 0) {
+        cashOutsContainer.innerHTML = `<div class="text-zinc-500 italic">NONE</div>`;
+      } else {
+        cashOutsContainer.innerHTML = state.cashOuts
+          .map(
+            (item) => `
+            <div class="flex justify-between">
+              <span class="truncate pr-2">${escapeHTML(item.name)}</span>
+              <span class="font-semibold shrink-0">- ${formatPHP(item.amount, false)}</span>
+            </div>
+          `
+          )
+          .join("");
+      }
+
+      document.getElementById("rcpt-total-sales").textContent = formatPHP(totalSales);
+      document.getElementById("rcpt-total-cashout").textContent = formatPHP(totalCashOut);
+      document.getElementById("rcpt-cash-on-hand").textContent = formatPHP(cashOnHand);
+
+      const overShortEl = document.getElementById("rcpt-over-short");
+      if (Math.abs(overShort) < 0.005) {
+        overShortEl.textContent = `= ₱0.00 (EXACT)`;
+        overShortEl.className = "text-right text-emerald-700 font-extrabold";
+      } else if (overShort > 0) {
+        overShortEl.textContent = `= +${formatPHP(overShort)} (OVER)`;
+        overShortEl.className = "text-right text-sky-700 font-extrabold";
+      } else {
+        overShortEl.textContent = `= -${formatPHP(Math.abs(overShort))} (SHORT)`;
+        overShortEl.className = "text-right text-rose-700 font-extrabold";
+      }
+
+      const denomContainer = document.getElementById("rcpt-denominations");
+      denomContainer.innerHTML = DENOMINATIONS.map((denom) => {
+        const qty = state.counts[denom] || 0;
+        const val = denom * qty;
+        const paddedDenom = String(denom).padEnd(4, " ");
+        return `
+          <div class="flex justify-between font-mono">
+            <span><span class="inline-block w-10 font-bold">${paddedDenom}</span> x ${qty}</span>
+            <span>= ${formatPHP(val)}</span>
+          </div>
+        `;
+      }).join("");
+
+      const now = new Date();
+      document.getElementById("rcpt-timestamp").textContent = now.toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit"
+      });
+    }
+
+    function triggerPrintAnimation() {
+      const receiptEl = document.getElementById("receipt-capture-area");
+      const ledEl = document.getElementById("printer-led");
+      const statusText = document.getElementById("printer-status-text");
+
+      receiptEl.classList.remove("animate-print");
+      void receiptEl.offsetWidth;
+      receiptEl.classList.add("animate-print");
+
+      ledEl.classList.add("led-printing");
+      statusText.textContent = "Printing Receipt...";
+
+      setTimeout(() => {
+        ledEl.classList.remove("led-printing");
+        statusText.textContent = "Thermal Receipt Ready";
+      }, 1400);
+    }
+
+    function saveReceiptAsPhoto() {
+      const btn = document.getElementById("btn-save-photo");
+      const originalHTML = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<span>Saving Photo...</span>`;
+
+      try {
+        const canvas = renderHighResReceiptCanvas();
+        const filename = `Sales_${state.dateISO}_${state.shift}.png`;
+
+        canvas.toBlob((blob) => {
+          if (blob) {
+            const url = URL.createObjectURL(blob);
+            triggerDownload(url, filename);
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+          } else {
+            triggerDownload(canvas.toDataURL("image/png"), filename);
+          }
+          showToast("Receipt saved as photo!");
+          btn.disabled = false;
+          btn.innerHTML = originalHTML;
+        }, "image/png");
+      } catch (err) {
+        showToast("Could not export image", true);
+        btn.disabled = false;
+        btn.innerHTML = originalHTML;
+      }
+    }
+
+    function triggerDownload(url, filename) {
+      const link = document.createElement("a");
+      link.download = filename;
+      link.href = url;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // Native High-Resolution Thermal Receipt Canvas Renderer (100% Offline & WebView Safe)
+    function renderHighResReceiptCanvas() {
+      const totalSales = state.totalSales;
+      const totalCashOut = getTotalCashOut();
+      const cashOnHand = getCashOnHandTotal();
+      const overShort = Number((cashOnHand - (totalSales - totalCashOut)).toFixed(2));
+
+      const rows = [
+        { type: "center", text: "STORE RECONCILIATION", size: 13, color: "#71717a", bold: true },
+        { type: "center", text: `${state.formattedDate.toUpperCase()} - ${state.shift} SALES`, size: 17, color: "#18181b", bold: true },
+        { type: "divider" },
+        { type: "left", text: "LIST OF CASH OUTS", size: 14, color: "#18181b", bold: true }
+      ];
+
+      if (state.cashOuts.length === 0) {
+        rows.push({ type: "left", text: "NONE", size: 14, color: "#71717a", bold: false });
+      } else {
+        state.cashOuts.forEach((c) => {
+          rows.push({
+            type: "pair",
+            left: c.name,
+            right: `- ${formatPHP(c.amount, false)}`,
+            size: 14,
+            color: "#27272a",
+            bold: true
+          });
+        });
+      }
+
+      const overShortStr =
+        Math.abs(overShort) < 0.005
+          ? `= ₱0.00 (EXACT)`
+          : overShort > 0
+          ? `= +${formatPHP(overShort)} (OVER)`
+          : `= -${formatPHP(Math.abs(overShort))} (SHORT)`;
+
+      const overShortColor =
+        Math.abs(overShort) < 0.005 ? "#047857" : overShort > 0 ? "#0369a1" : "#be123c";
+
+      rows.push(
+        { type: "divider" },
+        { type: "pair", left: "TOTAL SALES", right: `= ${formatPHP(totalSales)}`, size: 15, color: "#18181b", bold: true },
+        { type: "pair", left: "TOTAL CASH OUT", right: `= ${formatPHP(totalCashOut)}`, size: 15, color: "#18181b", bold: true },
+        { type: "pair", left: "CASH ON HAND", right: `= ${formatPHP(cashOnHand)}`, size: 15, color: "#18181b", bold: true },
+        { type: "pair", left: "OVER/SHORT", right: overShortStr, size: 15, color: overShortColor, bold: true },
+        { type: "divider" },
+        { type: "left", text: "DENOMINATIONS", size: 14, color: "#18181b", bold: true }
+      );
+
+      DENOMINATIONS.forEach((d) => {
+        const qty = state.counts[d] || 0;
+        const val = d * qty;
+        rows.push({
+          type: "pair",
+          left: `${String(d).padEnd(4, " ")} x ${qty}`,
+          right: `= ${formatPHP(val)}`,
+          size: 14,
+          color: "#27272a",
+          bold: true
+        });
+      });
+
+      rows.push(
+        { type: "divider" },
+        { type: "center", text: "*** END OF SHIFT REPORT ***", size: 12, color: "#71717a", bold: false }
+      );
+
+      const scale = 3;
+      const width = 460;
+      const padX = 34;
+      const padY = 38;
+      const rowHeight = 28;
+      const height = padY * 2 + rows.length * rowHeight + 16;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = width * scale;
+      canvas.height = height * scale;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(scale, scale);
+
+      // Paper background
+      ctx.fillStyle = "#fbfbf8";
+      ctx.fillRect(0, 0, width, height);
+
+      // Top & Bottom Serrated Zigzag Borders
+      ctx.fillStyle = "#e4e4e7";
+      const tooth = 10;
+      for (let x = 0; x < width; x += tooth) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x + tooth / 2, 7);
+        ctx.lineTo(x + tooth, 0);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(x, height);
+        ctx.lineTo(x + tooth / 2, height - 7);
+        ctx.lineTo(x + tooth, height);
+        ctx.fill();
+      }
+
+      let y = padY + 14;
+      rows.forEach((r) => {
+        if (r.type === "divider") {
+          ctx.save();
+          ctx.strokeStyle = "#a1a1aa";
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([5, 5]);
+          ctx.beginPath();
+          ctx.moveTo(padX, y - 8);
+          ctx.lineTo(width - padX, y - 8);
+          ctx.stroke();
+          ctx.restore();
+          y += rowHeight * 0.75;
+          return;
+        }
+
+        ctx.font = `${r.bold ? "700" : "500"} ${r.size}px "JetBrains Mono", monospace`;
+        ctx.fillStyle = r.color;
+
+        if (r.type === "center") {
+          ctx.textAlign = "center";
+          ctx.fillText(r.text, width / 2, y);
+        } else if (r.type === "left") {
+          ctx.textAlign = "left";
+          ctx.fillText(r.text, padX, y);
+        } else if (r.type === "pair") {
+          ctx.textAlign = "left";
+          ctx.fillText(r.left, padX, y);
+          ctx.textAlign = "right";
+          ctx.fillText(r.right, width - padX, y);
+        }
+
+        y += rowHeight;
+      });
+
+      return canvas;
+    }
+
+    /* --------------------------------------------------------------------------
+       8. WIZARD STEP NAVIGATION & RESET
+       -------------------------------------------------------------------------- */
+    function updateProgressBars(stepNumber) {
+      const isDark = document.documentElement.classList.contains("dark");
+      for (let i = 1; i <= 5; i++) {
+        const bar = document.getElementById(`prog-${i}`);
+        if (!bar) continue;
+        if (i <= stepNumber) {
+          bar.className = `h-1.5 rounded-full transition-all duration-300 ${
+            isDark ? "bg-white shadow-[0_0_10px_rgba(255,255,255,0.6)]" : "bg-slate-900 shadow-sm"
+          }`;
+        } else {
+          bar.className = `h-1.5 rounded-full transition-all duration-300 ${
+            isDark ? "bg-white/20" : "bg-slate-900/15"
+          }`;
+        }
+      }
+    }
+
+    function executeGoToStep(stepNumber, isBack = false) {
+      state.currentStep = stepNumber;
+
+      for (let i = 1; i <= 5; i++) {
+        const page = document.getElementById(`step-${i}`);
+        page.classList.remove("active", "active-back");
+        if (i === stepNumber) {
+          page.classList.add(isBack ? "active-back" : "active");
+        }
+      }
+
+      document.getElementById("header-subtitle").textContent = STEP_INFO[stepNumber].subtitle;
+      updateProgressBars(stepNumber);
+
+      const btnBack = document.getElementById("btn-back");
+      const btnNextLabel = document.getElementById("btn-next-label");
+      const btnNextIcon = document.getElementById("btn-next-icon");
+
+      if (stepNumber === 1) {
+        btnBack.classList.add("hidden");
+        btnBack.classList.remove("flex");
+      } else {
+        btnBack.classList.remove("hidden");
+        btnBack.classList.add("flex");
+      }
+
+      btnNextLabel.textContent = STEP_INFO[stepNumber].nextLabel;
+      btnNextIcon.style.display = stepNumber === 5 ? "none" : "block";
+
+      if (stepNumber === 2) {
+        document.getElementById("step2-shift-pill").textContent = `${state.shift} SALES • ${state.formattedDate}`;
+        setTimeout(() => document.getElementById("total-sales-input").focus(), 220);
+      } else if (stepNumber === 5) {
+        generateReceiptData();
+        triggerPrintAnimation();
+      }
+    }
+
+    function nextStep() {
+      if (state.currentStep < 4) {
+        executeGoToStep(state.currentStep + 1, false);
+      } else if (state.currentStep === 4) {
+        // Auto-capture any typed-but-unadded cash out before checking variance
+        const pendingName = document.getElementById("cashout-name").value.trim();
+        const pendingAmt = parseFloat(document.getElementById("cashout-amount").value);
+        if (pendingName && !isNaN(pendingAmt) && pendingAmt > 0) {
+          addCashOut();
+        }
+        checkVarianceBeforePrint();
+      } else {
+        resetAllForNewEntry();
+      }
+    }
+
+    function prevStep() {
+      if (state.currentStep > 1) {
+        executeGoToStep(state.currentStep - 1, true);
+      }
+    }
+
+    function resetAllForNewEntry() {
+      state.totalSales = 0;
+      document.getElementById("total-sales-input").value = "";
+      document.getElementById("total-sales-preview").textContent = "₱0.00";
+
+      DENOMINATIONS.forEach((d) => {
+        state.counts[d] = 0;
+      });
+      syncDenominationInputs();
+
+      state.cashOuts = [];
+      document.getElementById("cashout-name").value = "";
+      document.getElementById("cashout-amount").value = "";
+      renderCashOutsList();
+
+      initDateAndShift();
+      executeGoToStep(1, true);
+      showToast("Ready for new shift entry");
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initTheme();
+      initDateAndShift();
+      initTotalSalesInput();
+      renderDenominationsUI();
+      initCashOutInputs();
+    });
+  </script>
+</body>
+</html>
